@@ -91,6 +91,12 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 #menu{width:min(90%,360px);border-radius:20px}#menu>div{padding:18px;display:grid;gap:10px}#menu h2{font-size:18px;margin:0;text-align:center}
 #hint2{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:596px;margin:auto;z-index:4;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:15px}#hint2 p{margin:0;flex:1}#hint2 button{border-color:currentColor}.pl #hint2{bottom:calc(84px + env(safe-area-inset-bottom))}
 .pl,.pl #log{scroll-padding-bottom:110px}
+#now>div:focus{outline:none}#blyr{align-self:center;min-width:190px}
+#lyr{flex:1 1 0;min-height:180px;overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:10px 0 16px}
+#now .ly{height:100%;justify-content:flex-start;gap:6px}#now .ly>.cov,.ly>#na,.ly>#reps{display:none}
+.ln{margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 14px}.ln.gap{margin-top:26px}.ph{display:inline-flex;flex-wrap:wrap}
+.zi{display:inline-flex;flex-direction:column;align-items:center;padding:0 2px;min-width:27px}.zi i{font-style:normal;font-size:14px;line-height:1.25;color:var(--redtext);min-height:1.25em}.zi b{font-weight:500;font-size:25px;line-height:1.3}.zi.pu{min-width:0;padding:0}
+.nopy .zi i{visibility:hidden}.memo{font-size:15px;color:var(--gray);margin:0 0 6px}.lh{font-size:17px;margin:14px 0 8px;text-align:left}#lyr .row{margin-top:12px}#lyr button{padding:0 8px}#lyr p{margin:0 0 10px}#lyr p.memo{margin:0 0 6px}
 </style></head><body><main id="words" class="view">
 <header><nav aria-label="画面"><button data-v="words" aria-current="page">単語</button><button data-v="text">文章</button><button data-v="tracks">音声</button><button data-v="log">記録</button></nav></header>
 <div id="day"><b id="cnt"></b><i id="bar"></i><span id="left"></span><span id="pos"></span></div>
@@ -124,14 +130,17 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <div id="albums" class="row" role="group" aria-label="アルバム"></div>
 <div id="ahead"><h2 id="aname"></h2><p id="ainfo"></p>
 <div id="abtn"><button id="shuf" class="rnd" aria-label="順番を混ぜて再生"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c2 0 3.3-1.6 4.4-3.500M13.5 9.500C14.5 8 15.8 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button id="pall">▶ 再生</button><button id="add" class="rnd" aria-label="音声を取り込む"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
-<input id="file" type="file" multiple accept=".mp3,.m4a,.zip,audio/*,application/zip" hidden>
+<input id="file" type="file" multiple accept=".mp3,.m4a,.zip,.txt,audio/*,application/zip,text/plain" hidden>
+<input id="tfile" type="file" accept=".txt,text/plain" hidden>
 <p id="tnote" role="status"></p>
 <div id="tlist"></div>
 </section>
 <div id="mini" hidden><button id="mopen"><span class="cov"></span><span><b id="mt"></b><small id="ms"></small></span></button><button id="mplay" class="pp"></button></div>
-<dialog id="now" aria-label="再生中"><div>
+<dialog id="now" aria-label="再生中"><div tabindex="-1" autofocus>
 <button id="nclose" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
 <span class="cov"></span><h2 id="nt"></h2><p id="na"></p>
+<button id="blyr">ピンインを見る</button>
+<div id="lyr" hidden></div>
 <input id="seek" type="range" min="0" step="0.1" value="0" aria-label="再生位置"><div id="time"><span id="tc"></span><span id="td"></span></div>
 <div id="ctl"><button id="bprev" aria-label="前の音声"><svg viewBox="0 0 24 24" class="f"><path d="M6 5h2.500v14H6zM20 5v14L9.5 12z"/></svg></button><button id="b5">5秒<br>戻る</button><button id="nplay" class="pp"></button><button id="f5">5秒<br>進む</button><button id="bnext" aria-label="次の音声"><svg viewBox="0 0 24 24" class="f"><path d="M15.5 5H18v14h-2.500zM4 5l10.5 7L4 19z"/></svg></button></div>
 <div id="rates" class="row" role="group" aria-label="速さ"></div>
@@ -880,14 +889,14 @@ const unzip=async f=>{
   return out};
 const take=async files=>{
   const note=$('tnote'),bad=[];let n=0;note.textContent='読み込んでいます…';navigator.storage?.persist?.().catch(()=>{});
-  const all=[];for(const f of files){if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){try{all.push(...await unzip(f))}catch{bad.push(f.name)}}else all.push({name:f.name,get:async()=>f})}
+  const all=[];let tn=0;for(const f of files){if(/\.txt$/i.test(f.name)){const k=putText(await f.text());if(k>0)tn+=k;else bad.push(f.name);continue}if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){try{all.push(...await unzip(f))}catch{bad.push(f.name)}}else all.push({name:f.name,get:async()=>f})}
   for(const [k,it] of all.entries()){note.textContent=`取り込んでいます… ${k+1} / ${all.length}`;
     try{const f=await it.get(),r=await mp3(f)||(/\.mp3$/i.test(it.name)?null:await other(f));if(!r){bad.push(it.name);continue}
       const stem=it.name.replace(/\.\w+$/,'');r.no||=parseInt(/\d+/.exec(stem)?.[0])||0;r.title||=stem;r.album||='取り込んだ音声';r.id=r.album+'|'+(r.no||'')+'|'+r.title;
       if(r.cover){const c=r.cover;await tx('covers','readwrite',o=>o.put(c,r.album));delete r.cover}
       await tx('tracks','readwrite',o=>o.put(r));if(!n++)album=r.album;
     }catch(e){if(e?.name==='QuotaExceededError'){note.textContent=`${n}本を取り込みましたが、iPhoneの空きが足りなくなりました。`;await lib();return}bad.push(it.name)}}
-  await lib();$('tnote').textContent=(n?`${n}本を取り込みました。`:all.length||bad.length?'':'音声が見つかりませんでした。')+(bad.length?`読めなかったファイル：${bad.slice(0,3).join('、')}${bad.length>3?` ほか${bad.length-3}つ`:''}`:'')};
+  shown='';lyric();await lib();$('tnote').textContent=(tn?`本文を${tn}課分入れました。`:'')+(n?`${n}本を取り込みました。`:tn||all.length||bad.length?'':'音声が見つかりませんでした。')+(bad.length?`読めなかったファイル：${bad.slice(0,3).join('、')}${bad.length>3?` ほか${bad.length-3}つ`:''}`:'')};
 const lib=async()=>{
   L=(await tx('tracks','readonly',o=>o.getAll())).sort((a,b)=>a.album.localeCompare(b.album,'ja')||a.no-b.no||a.title.localeCompare(b.title,'ja',{numeric:true}));
   for(const a of new Set(L.map(t=>t.album)))if(!covers[a]){const c=await tx('covers','readonly',o=>o.get(a));if(c)covers[a]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(c)})}
@@ -932,12 +941,39 @@ const cov=(el,t)=>{const c=covers[t.album];el.style.backgroundImage=c?`url(${c})
 const PLAY='▶\uFE0E',PAUSE='❚❚';let dragging=false;
 const draw=()=>{const t=tnow();$('mini').hidden=!t;document.body.classList.toggle('pl',!!t);if(!t)return;
   for(const b of document.querySelectorAll('.pp')){b.textContent=pa.paused?PLAY:PAUSE;b.setAttribute('aria-label',pa.paused?'再生':'一時停止')}
-  if($('nt').dataset.id!==t.id){$('nt').dataset.id=t.id;$('mt').textContent=$('nt').textContent=t.title;$('na').textContent=t.album;for(const e of document.querySelectorAll('#mini .cov,#now .cov'))cov(e,t);$('seek').max=t.dur;$('td').textContent=mmss(t.dur)}
+  if($('nt').dataset.id!==t.id){$('nt').dataset.id=t.id;$('mt').textContent=$('nt').textContent=t.title;$('na').textContent=t.album;for(const e of document.querySelectorAll('#mini .cov,#now .cov'))cov(e,t);$('seek').max=t.dur;$('td').textContent=mmss(t.dur);lyric()}
   const p=Math.min(t.dur,tpos());$('ms').textContent=`${mmss(p)} / ${mmss(t.dur)}`;if(!dragging){$('seek').value=p;$('tc').textContent=mmss(p)}
   if(ms?.setPositionState)try{ms.playbackState=pa.paused?'paused':'playing';ms.setPositionState({duration:t.dur,position:p,playbackRate:ps.rate})}catch{}};
 const opts=()=>{
   $('rates').replaceChildren(...[.6,.8,1,1.2,1.5].map(r=>E('button',r+'倍',[],{'aria-pressed':String(ps.rate===r),onclick:()=>{ps.rate=r;pa.playbackRate=pa.defaultPlaybackRate=r;psave();opts();draw()}})));
   $('reps').replaceChildren(...[['none','くり返さない'],['all','全部'],['one','この1本']].map(([v,l])=>E('button',l,[],{'aria-pressed':String(ps.rep===v),onclick:()=>{ps.rep=v;psave();opts();again()}})))};
+// ---- 本文とピンイン ----
+// 本文は公開の場所に置かず、本人が貼るかファイルで入れ、この端末にだけ残す。
+// 書き方：「# 4 題」の次に1行1文。字のすぐ後ろにピンイン、空白は区切り、空行は段落、※は注意
+const LKEY='akasheet-lines-v1';let T2={};try{T2=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch{}
+const putText=s=>{const got=[];let c=null,gap=false;const add={};
+  for(const raw of s.normalize('NFC').split(/\r?\n/)){const l=raw.trim(),h=/^#\s*(\d+)\s+(.+)$/.exec(l);
+    if(h){c=add[+h[1]]={t:h[2],l:[]};got.push(+h[1]);gap=false}else if(!l)gap=true;else if(c){c.l.push((gap&&c.l.length&&l[0]!=='※'?'\n':'')+l);gap=false}}
+  const ok=got.filter(n=>add[n].l.length);for(const n of ok)T2[n]=add[n];
+  if(ok.length)try{localStorage.setItem(LKEY,JSON.stringify(T2))}catch{return -1}return ok.length};
+const lines=t=>{const r=/第(\d+)[〜～-](\d+)課/.exec(t.title);
+  if(r)return Object.keys(T2).map(Number).filter(n=>n>=+r[1]&&n<=+r[2]).sort((a,b)=>a-b).map(n=>[n,T2[n]]);
+  const o=T2[t.no];return o&&(t.title.includes(o.t)||/^CC_\d+$/.test(t.title))?[[t.no,o]]:[]};
+const line=l=>{const g=l[0]==='\n';l=l.trim();if(l[0]==='※')return E('p',l.slice(1).trim(),[],{className:'memo'});
+  return E('p',null,l.split(/\s+/).map(f=>E('span',null,[...f.matchAll(/([\u3400-\u9fff]|\d+)([a-zA-Z\u00c0-\u024f\u0300-\u036f]*)|([^\s])/g)].map(m=>E('span',null,[E('i',m[2]||''),E('b',m[1]||m[3])],{className:'zi'+(m[3]?' pu':'')})),{className:'ph'})),{className:'ln'+(g?' gap':''),lang:'zh-Hans'})};
+let shown='';
+const lyric=(force=false)=>{const t=tnow(),on=!!ps.lyr;$('lyr').hidden=!on;$('lyr').parentElement.classList.toggle('ly',on);$('blyr').textContent=on?'ピンインを閉じる':'ピンインを見る';
+  if(!on||!t)return;if(shown===t.id&&!force)return;shown=t.id;const a=lines(t),box=$('lyr'),note=E('p','',[],{role:'status'});
+  const said=n=>{if(n>0){lyric(true);const m=lines(t).length;if(!m)box.prepend(E('p',`${n}課分を入れました。この音声の本文はまだありません。`))}else note.textContent=n<0?'iPhoneの空きが足りず、保存できませんでした。':'本文が見つかりませんでした。「#」で始まる行から全部コピーしてください。'};
+  const area=E('textarea',null,[],{'aria-label':'本文','hidden':true,placeholder:'ここに貼る',oninput:e=>{const n=putText(e.target.value);if(n)said(n)}});
+  const paste=E('button','本文を貼る',[],{onclick:async()=>{let s='';try{s=await navigator.clipboard.readText()}catch{area.hidden=false;area.focus();note.textContent='下の欄を長押しして「ペースト」を選んでください。';return}said(putText(s))}});
+  $('tfile').onchange=async e=>{const f=e.target.files[0];if(f)said(putText(await f.text()));e.target.value=''};
+  const more=[E('div',null,[paste,E('button','ファイルから',[],{onclick:()=>$('tfile').click()})],{className:'row'}),note,area];
+  box.classList.toggle('nopy',!!ps.nopy);
+  const hide=E('button',ps.nopy?'ピンインを出す':'ピンインを隠して読む',[],{'aria-pressed':String(!!ps.nopy),onclick:()=>{ps.nopy=!ps.nopy;psave();const y=box.scrollTop;lyric(true);box.scrollTop=y}});
+  box.replaceChildren(...a.length?[E('div',null,[hide],{className:'row',style:'margin:0 0 14px'}),...a.flatMap(([n,o])=>[a.length>1&&E('h3',`${n} ${o.t}`,[],{className:'lh'}),...o.l.map(line)].filter(Boolean)),E('details',null,[E('summary','本文を足す・入れ替える'),...more])]:[E('p','この音声の本文はまだありません。Claudeが作った本文をコピーして、ここに貼ります。'),...more]);
+  box.scrollTop=0};
+$('blyr').onclick=()=>{ps.lyr=!ps.lyr;psave();lyric()};
 const list=()=>{
   const A=[...new Set(L.map(t=>t.album))];if(!A.includes(album))album=tnow()?.album||A[0]||'';
   $('albums').replaceChildren(...A.length>1?A.map(a=>E('button',a,[],{'aria-pressed':String(a===album),onclick:()=>{album=a;list()}})):[]);
