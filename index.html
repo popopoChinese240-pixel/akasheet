@@ -38,6 +38,7 @@ button:disabled{opacity:.35}
 #msg{font-size:14px;color:var(--gray);min-height:21px;margin:0;text-align:center}
 @media(max-height:780px){main{gap:8px;padding:8px 16px;min-height:500px}#front{min-height:92px}#word{font-size:52px}#half{min-height:236px}#answer{gap:3px;padding:4px}#ex{padding:10px 14px;margin-top:4px}#py{font-size:24px}#ja{font-size:18px}button,select{min-height:42px}#msg{min-height:18px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){#sheet,#sheet.off{transition:none}}
+.deck button{min-height:36px;font-size:15px}
 #day{display:flex;gap:10px;align-items:center;font-size:14px}#day b{font-size:17px}
 #day i,#secs i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}#day i::before,#secs i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
 #log{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:2;padding:12px 16px 32px}#log>div{max-width:588px;margin:auto}
@@ -102,6 +103,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 .nopy .zi i{visibility:hidden}.memo{font-size:15px;color:var(--gray);margin:0 0 6px}.lh{font-size:17px;margin:14px 0 8px;text-align:left}#lyr .row{margin-top:12px}#lyr button{padding:0 8px}#lyr p{margin:0 0 10px}#lyr p.memo{margin:0 0 6px}
 </style></head><body><main id="words" class="view">
 <header><nav aria-label="画面"><button data-v="words" aria-current="page">単語</button><button data-v="syn">類義語</button><button data-v="text">文章</button><button data-v="tracks">音声</button><button data-v="log">記録</button></nav></header>
+<div class="row deck" role="group" aria-label="単語の組"></div>
 <div id="day"><b id="cnt"></b><i id="bar"></i><span id="left"></span><span id="pos"></span></div>
 <div class="row" role="group" aria-label="出し方"><button id="mSee">見て</button><button id="mHear">聞いて</button><button id="mType">打って</button><button id="auto" aria-pressed="false">連続</button></div>
 <button id="front" aria-label="単語の発音を聞く"><span id="word" lang="zh-Hans"></span><small id="hint"></small></button>
@@ -120,6 +122,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <div id="tbody"></div></section>
 <section id="log" class="view" hidden aria-label="記録"><div>
 <header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">文章</button><button data-v="tracks">音声</button><button data-v="log" aria-current="page">記録</button></nav></header>
+<div class="row deck" role="group" aria-label="単語の組" style="margin-top:12px"></div>
 <h2>この7日に覚えた語</h2><div id="week"></div>
 <h2 id="lap"></h2><div id="secs"></div>
 <h2>間違えた語</h2><div id="miss"></div>
@@ -157,7 +160,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 
 <script>
 {
-const W=[
+const MAIN=[
 ["谨慎", "jǐnshèn", "慎重である", "他说话一向很谨慎。", "Tā shuōhuà yíxiàng hěn jǐnshèn.", "彼は話すとき、いつも慎重だ。", "", ["jin3", "shen4"]],
 ["犹豫", "yóuyù", "ためらう、迷う", "别犹豫了，快决定吧。", "Bié yóuyù le, kuài juédìng ba.", "迷ってないで、早く決めて。", "「猶予（期限の延長）」ではない", ["you2", "yu4"]],
 ["糟糕", "zāogāo", "ひどい、しまった", "糟糕，我忘带钥匙了！", "Zāogāo, wǒ wàng dài yàoshi le!", "しまった、鍵を忘れた！", "", ["zao1", "gao1"]],
@@ -858,6 +861,25 @@ const W=[
 ["理论", "lǐlùn", "理論", "理论和实践都很重要。", "Lǐlùn hé shíjiàn dōu hěn zhòngyào.", "理論も実践もどちらも大切だ。", "", ["li3", "lun4"]],
 ["疑问", "yíwèn", "疑問", "如果有疑问，请告诉我。", "Rúguǒ yǒu yíwèn, qǐng gàosu wǒ.", "疑問があれば教えてください。", "", ["yi2", "wen4"]],
 ["相似", "xiāngsì", "似ている", "他们的经历很相似。", "Tāmen de jīnglì hěn xiāngsì.", "彼らの経歴はよく似ている。", "", ["xiang1", "si4"]]
+],MY=[
+["表格", "biǎogé", "表、記入用紙", "请先填一下表格。", "Qǐng xiān tián yíxià biǎogé.", "まず用紙に記入してください。", "セット：填表格 tián biǎogé", ["biao3", "ge2"]],
+["传真", "chuánzhēn", "ファックス", "请给我发一份传真。", "Qǐng gěi wǒ fā yí fèn chuánzhēn.", "ファックスを1通送ってください。", "セット：发传真 fā chuánzhēn", ["chuan2", "zhen1"]],
+["大夫", "dàifu", "医者", "你发烧了，去看大夫吧。", "Nǐ fāshāo le, qù kàn dàifu ba.", "熱があるね。医者に診てもらいなよ。", "大はここでは dài", ["dai4", "fu5"]],
+["导游", "dǎoyóu", "（旅行の）ガイド", "我姐姐在北京当导游。", "Wǒ jiějie zài Běijīng dāng dǎoyóu.", "姉は北京でガイドをしている。", "セット：当导游 dāng dǎoyóu", ["dao3", "you2"]],
+["房东", "fángdōng", "大家", "空调坏了，我要联系房东。", "Kōngtiáo huài le, wǒ yào liánxì fángdōng.", "エアコンが壊れた。大家に連絡しないと。", "「房」は家・部屋", ["fang2", "dong1"]],
+["胳膊", "gēbo", "腕", "打完球，胳膊疼得厉害。", "Dǎwán qiú, gēbo téng de lìhai.", "球技のあと、腕がひどく痛い。", "セット：胳膊疼 gēbo téng", ["ge1", "bo5"]],
+["功夫", "gōngfu", "カンフー、腕前", "他从小学习中国功夫。", "Tā cóngxiǎo xuéxí Zhōngguó gōngfu.", "彼は小さい頃からカンフーを習っている。", "「工夫する」ではない", ["gong1", "fu5"]],
+["工资", "gōngzī", "給料", "我们公司每月十号发工资。", "Wǒmen gōngsī měi yuè shí hào fā gōngzī.", "うちの会社は毎月10日が給料日だ。", "セット：发工资 fā gōngzī", ["gong1", "zi1"]],
+["关键", "guānjiàn", "かぎ、決め手", "这才是问题的关键。", "Zhè cái shì wèntí de guānjiàn.", "これこそ問題のかぎだ。", "关键问题＝重要な問題", ["guan1", "jian4"]],
+["广播", "guǎngbō", "放送（する）", "爷爷每天早上听广播。", "Yéye měi tiān zǎoshang tīng guǎngbō.", "祖父は毎朝ラジオを聞く。", "セット：听广播 tīng guǎngbō", ["guang3", "bo1"]],
+["航班", "hángbān", "（飛行機の）便", "因为大雪，航班推迟了。", "Yīnwèi dàxuě, hángbān tuīchí le.", "大雪で飛行機の便が遅れた。", "「班」は決まった便", ["hang2", "ban1"]],
+["盒子", "hézi", "箱", "打开盒子，里面是一块手表。", "Dǎkāi hézi, lǐmiàn shì yí kuài shǒubiǎo.", "箱を開けると、中は腕時計だった。", "小さめの箱。大きい箱は箱子", ["he2", "zi5"]],
+["互联网", "hùliánwǎng", "インターネット", "互联网让生活更方便。", "Hùliánwǎng ràng shēnghuó gèng fāngbiàn.", "ネットは生活をもっと便利にする。", "互＝互い、联＝つながる、网＝網", ["hu4", "lian2", "wang3"]],
+["护士", "hùshi", "看護師", "护士正在给他量体温。", "Hùshi zhèngzài gěi tā liáng tǐwēn.", "看護師が彼の体温を測っている。", "「護る人」＝看護師", ["hu4", "shi5"]],
+["郊区", "jiāoqū", "郊外", "他住在郊区，每天坐地铁上班。", "Tā zhù zài jiāoqū, měi tiān zuò dìtiě shàngbān.", "彼は郊外に住み、毎日地下鉄で通勤する。", "セット：住在郊区", ["jiao1", "qu1"]],
+["客厅", "kètīng", "居間、リビング", "孩子们在客厅看电视。", "Háizimen zài kètīng kàn diànshì.", "子供たちは居間でテレビを見ている。", "「客間」より家族の居間", ["ke4", "ting1"]],
+["矿泉水", "kuàngquánshuǐ", "ミネラルウォーター", "我要一瓶矿泉水。", "Wǒ yào yì píng kuàngquánshuǐ.", "ミネラルウォーターを1本ください。", "矿＝鉱、泉水＝わき水", ["kuang4", "quan2", "shui3"]],
+["礼貌", "lǐmào", "礼儀（正しい）", "这个孩子很有礼貌。", "Zhège háizi hěn yǒu lǐmào.", "この子はとても礼儀正しい。", "セット：有礼貌 yǒu lǐmào", ["li3", "mao4"]]
 ],T=[
 {"t": "读出声来", "j": "声に出して読む", "s": [["很多人学外语时只用眼睛看，很少开口读。", "Hěn duō rén xué wàiyǔ shí zhǐ yòng yǎnjing kàn, hěn shǎo kāikǒu dú.", "外国語を学ぶとき、目で見るだけで、めったに声に出さない人は多い。", ["hen3", "duo1", "ren2", "xue2", "wai4", "yu3", "shi2", "zhi3", "yong4", "yan3", "jing5", "kan4", "hen3", "shao3", "kai1", "kou3", "du2"]], ["这样虽然认得很多字，", "Zhèyàng suīrán rènde hěn duō zì,", "それでは字はたくさん知っていても、", ["zhe4", "yang4", "sui1", "ran2", "ren4", "de5", "hen3", "duo1", "zi4"]], ["可是一听别人说话，就反应不过来。", "kěshì yì tīng biérén shuōhuà, jiù fǎnyìng bu guòlái.", "人の話を聞くと頭がついていかない。", ["ke3", "shi4", "yi4", "ting1", "bie2", "ren2", "shuo1", "hua4", "jiu4", "fan3", "ying4", "bu5", "guo4", "lai2"]], ["其实，朗读是一种很有效的练习。", "Qíshí, lǎngdú shì yì zhǒng hěn yǒuxiào de liànxí.", "実は、音読はとても効果のある練習だ。", ["qi2", "shi2", "lang3", "du2", "shi4", "yi4", "zhong3", "hen3", "you3", "xiao4", "de5", "lian4", "xi2"]], ["刚开始的时候，不用读得太快，", "Gāng kāishǐ de shíhou, búyòng dú de tài kuài,", "始めたばかりのころは、速く読まなくてよい。", ["gang1", "kai1", "shi3", "de5", "shi2", "hou5", "bu2", "yong4", "du2", "de5", "tai4", "kuai4"]], ["先把每个字的声调读准。", "xiān bǎ měi gè zì de shēngdiào dúzhǔn.", "まず一字一字の声調を正確に読む。", ["xian1", "ba3", "mei3", "ge4", "zi4", "de5", "sheng1", "diao4", "du2", "zhun3"]], ["同一段课文读上十遍，嘴巴就会慢慢习惯。", "Tóng yí duàn kèwén dúshàng shí biàn, zuǐba jiù huì mànmàn xíguàn.", "同じ文章を10回も読めば、口がだんだん慣れてくる。", ["tong2", "yi2", "duan4", "ke4", "wen2", "du2", "shang4", "shi2", "bian4", "zui3", "ba5", "jiu4", "hui4", "man4", "man4", "xi2", "guan4"]], ["等到不看书也能说出来，", "Děngdào bú kàn shū yě néng shuō chūlái,", "本を見なくても言えるようになって、", ["deng3", "dao4", "bu2", "kan4", "shu1", "ye3", "neng2", "shuo1", "chu1", "lai2"]], ["这些句子才真正成了你自己的。", "zhèxiē jùzi cái zhēnzhèng chéngle nǐ zìjǐ de.", "その文は初めて本当に自分のものになる。", ["zhe4", "xie1", "ju4", "zi5", "cai2", "zhen1", "zheng4", "cheng2", "le5", "ni3", "zi4", "ji3", "de5"]]]},
 {"t": "末班车", "j": "終電に間に合う", "s": [["昨天加班到很晚，等我走出公司的时候，", "Zuótiān jiābān dào hěn wǎn, děng wǒ zǒuchū gōngsī de shíhou,", "昨日は遅くまで残業し、会社を出たころには、", ["zuo2", "tian1", "jia1", "ban1", "dao4", "hen3", "wan3", "deng3", "wo3", "zou3", "chu1", "gong1", "si1", "de5", "shi2", "hou5"]], ["路上已经没有什么行人了。", "lùshang yǐjīng méiyǒu shénme xíngrén le.", "道にはもうほとんど人がいなかった。", ["lu4", "shang5", "yi3", "jing1", "mei2", "you3", "shen2", "me5", "xing2", "ren2", "le5"]], ["我一路跑到地铁站，刚下楼梯，", "Wǒ yílù pǎodào dìtiězhàn, gāng xià lóutī,", "地下鉄の駅までずっと走り、階段を下りたとたん、", ["wo3", "yi2", "lu4", "pao3", "dao4", "di4", "tie3", "zhan4", "gang1", "xia4", "lou2", "ti1"]], ["就听见广播说末班车马上进站。", "jiù tīngjiàn guǎngbō shuō mòbānchē mǎshàng jìn zhàn.", "終電がまもなく到着するという放送が聞こえた。", ["jiu4", "ting1", "jian4", "guang3", "bo1", "shuo1", "mo4", "ban1", "che1", "ma3", "shang4", "jin4", "zhan4"]], ["我刷了卡，拼命往站台跑，", "Wǒ shuāle kǎ, pīnmìng wǎng zhàntái pǎo,", "カードをタッチし、必死でホームへ走って、", ["wo3", "shua1", "le5", "ka3", "pin1", "ming4", "wang3", "zhan4", "tai2", "pao3"]], ["车门关上之前，我终于上了车。", "chēmén guānshàng zhīqián, wǒ zhōngyú shàngle chē.", "ドアが閉まる前にやっと乗れた。", ["che1", "men2", "guan1", "shang4", "zhi1", "qian2", "wo3", "zhong1", "yu2", "shang4", "le5", "che1"]], ["坐下以后，我才发现心跳得特别快。", "Zuòxià yǐhòu, wǒ cái fāxiàn xīn tiào de tèbié kuài.", "座ってから、心臓がとても速く打っているのに気づいた。", ["zuo4", "xia4", "yi3", "hou4", "wo3", "cai2", "fa1", "xian4", "xin1", "tiao4", "de5", "te4", "bie2", "kuai4"]], ["虽然很累，但是想到不用花钱打车回家，", "Suīrán hěn lèi, dànshì xiǎngdào búyòng huā qián dǎchē huí jiā,", "疲れたけれど、お金を払ってタクシーで帰らずにすむと思うと、", ["sui1", "ran2", "hen3", "lei4", "dan4", "shi4", "xiang3", "dao4", "bu2", "yong4", "hua1", "qian2", "da3", "che1", "hui2", "jia1"]], ["我还是觉得自己运气不错。", "wǒ háishi juéde zìjǐ yùnqi búcuò.", "やはり運がよかったと感じた。", ["wo3", "hai2", "shi5", "jue2", "de5", "zi4", "ji3", "yun4", "qi5", "bu2", "cuo4"]]]},
@@ -908,23 +930,28 @@ const W=[
 {"d": "及时は「手遅れにならず」。按时は「決まった時刻に」。随时は「いつでも」。同时は「同時に」。", "w": [["及时", "jíshí", "間に合うように、すぐに", "及时送医院", "jíshí sòng yīyuàn", "すぐ病院に運ぶ", "幸亏送医院很及时，他没有危险。", "Xìngkuī sòng yīyuàn hěn jíshí, tā méiyǒu wēixiǎn.", "幸い病院に運ぶのが早く、彼に危険はない。"], ["按时", "ànshí", "決まった時間どおりに", "按时吃药", "ànshí chī yào", "時間どおり薬を飲む", "这种药每天都要按时吃。", "Zhè zhǒng yào měi tiān dōu yào ànshí chī.", "この薬は毎日決まった時間に飲むこと。"], ["随时", "suíshí", "いつでも", "随时联系", "suíshí liánxì", "いつでも連絡する", "不管几点，你都可以随时找我。", "Bùguǎn jǐ diǎn, nǐ dōu kěyǐ suíshí zhǎo wǒ.", "何時でも、いつでも私を訪ねていいよ。"], ["同时", "tóngshí", "同時に", "同时出发", "tóngshí chūfā", "同時に出る", "他们两个人同时举起了手。", "Tāmen liǎng gè rén tóngshí jǔ qǐ le shǒu.", "2人は同時に手を挙げた。"]]},
 {"d": "消费はお金を使う。消化は食べ物をこなす。消失は消えてなくなる。取消は予定をやめる。", "w": [["消费", "xiāofèi", "消費する、お金を使う", "消费水平", "xiāofèi shuǐpíng", "消費の水準", "他每个月在网上消费几千块。", "Tā měi gè yuè zài wǎngshàng xiāofèi jǐ qiān kuài.", "彼は毎月ネットで数千元使う。"], ["消化", "xiāohuà", "消化する", "帮助消化", "bāngzhù xiāohuà", "消化を助ける", "饭后散步可以帮助消化。", "Fàn hòu sànbù kěyǐ bāngzhù xiāohuà.", "食後の散歩は消化を助ける。"], ["消失", "xiāoshī", "消えてなくなる", "慢慢消失", "mànmàn xiāoshī", "だんだん消える", "他很快就消失在人群中了。", "Tā hěn kuài jiù xiāoshī zài rénqún zhōng le.", "彼はすぐに人ごみの中に消えた。"], ["取消", "qǔxiāo", "取り消す、中止する", "取消会议", "qǔxiāo huìyì", "会議を取りやめる", "因为下雨，运动会取消了。", "Yīnwèi xià yǔ, yùndònghuì qǔxiāo le.", "雨で運動会は中止になった。"]]}
 ];
-const $=i=>document.getElementById(i),PACK=25,SEC=100,KEY='akasheet-v2',packs={};
+const $=i=>document.getElementById(i),PACK=25,SEC=100;
+// 組：5級の語と、本人が送ったわからない語（復習）。記録は組ごとに別。切り替えると W・KEY・packs・s が入れ替わる
+const D=[{name:'5級',W:MAIN,key:'akasheet-v2',file:'audio',packs:{}},{name:'復習',W:MY,key:'akasheet-my-v1',file:'my',packs:{}}];
+let dk=0,W=MAIN,KEY=D[0].key,packs=D[0].packs;
 // s: 保存する記録。base=番号順の現在地, again=もう一度の語, log=日ごとの語数, miss=間違えた回数, t=最後に変えた時刻
-let s={base:0,cur:0,turn:0,lap:1,again:[],log:{},miss:{},goal:100,mode:'see',slow:false,n:0,t:0};
+const S0=()=>({base:0,cur:0,turn:0,lap:1,again:[],log:{},miss:{},goal:100,mode:'see',slow:false,n:0,t:0});let s=S0();
 let open=false,auto=false,typed=-1,run=0,back=[],pend,ref=null,ready=false,timer,busy=false,dirty=false;
-const fix=o=>({...s,...o,cur:o.cur>=0&&o.cur<W.length?o.cur:0,base:o.base>=0&&o.base<W.length?o.base:0});
-try{s=fix(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
-if(s.n&&s.n<W.length&&s.lap>1&&s.base<s.n){s.base=s.cur=s.n}   // 一巡した後に語が増えたら、新しい語から始める
-const fresh=s.n&&s.n<W.length?W.length-s.n:0;s.n=W.length;
+const fix=o=>({...S0(),...o,cur:o.cur>=0&&o.cur<W.length?o.cur:0,base:o.base>=0&&o.base<W.length?o.base:0});
+const open1=()=>{   // 今の組の記録を読む。戻り値は新しく増えた語数
+  s=S0();try{s=fix(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+  if(s.n&&s.n<W.length&&s.lap>1&&s.base<s.n){s.base=s.cur=s.n}   // 一巡した後に語が増えたら、新しい語から始める
+  const f=s.n&&s.n<W.length?W.length-s.n:0;s.n=W.length;return f};
+const fresh=open1();
 const day=(d=0)=>{const x=new Date();x.setDate(x.getDate()+d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 // 端末にすぐ保存し、少し待ってからアカウント側にも保存する
-const push=async()=>{if(!ready||busy)return;busy=true;dirty=false;try{await ref.set(JSON.parse(JSON.stringify(s)));$('saved').textContent='記録はアカウントに保存されています。'}catch{$('saved').textContent='アカウントへの保存に失敗しました。記録はこの端末に残っています。'}busy=false;if(dirty)push()};
+const push=async()=>{if(!ready||busy||dk)return;busy=true;dirty=false;try{await ref.set(JSON.parse(JSON.stringify(s)));$('saved').textContent='記録はアカウントに保存されています。'}catch{$('saved').textContent='アカウントへの保存に失敗しました。記録はこの端末に残っています。'}busy=false;if(dirty)push()};
 const save=()=>{s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}dirty=true;clearTimeout(timer);timer=setTimeout(push,1500)};
 addEventListener('visibilitychange',()=>{if(document.hidden&&dirty){clearTimeout(timer);push()}});
 
 // 音声は25語ずつのファイル。次の束も先に読む
 const pack=async f=>{if(window.OFFLINE)return OFFLINE[f];const r=await fetch(f+'.json');if(!r.ok)throw 0;return r.json()};   // OFFLINE: offline.py が音声ごと1ファイルにまとめた版
-const load=n=>n*PACK>=W.length?null:packs[n]??=pack('audio'+n).then(d=>packs[n].data=d).catch(()=>{delete packs[n]});
+const load=n=>n*PACK>=W.length?null:packs[n]??=(ps=>pack(D[dk].file+n).then(d=>ps[n].data=d).catch(()=>{delete ps[n]}))(packs);
 const has=i=>packs[Math.floor(i/PACK)]?.data;
 const au=new Audio();au.preload='auto';
 const say=(kind,i=s.cur)=>new Promise(done=>{
@@ -980,14 +1007,15 @@ const typer=(exp,chars,done,o={})=>{
   return [f,tones,E('button','答え合わせ',[],{className:'pri',onclick:go})];
 };
 const show=()=>{
-  const w=W[s.cur],hear=s.mode==='hear'&&!open,n=s.log[day()]||0;
+  const w=W[s.cur],hear=s.mode==='hear'&&!open,n=s.log[day()]||0,goal=dk?Math.min(s.goal,W.length):s.goal;
+  for(const b of document.querySelectorAll('[data-d]'))b.setAttribute('aria-pressed',+b.dataset.d===dk);
   $('pos').textContent=`${s.cur+1} / ${W.length}`;
-  $('cnt').textContent=`今日 ${n}語`;$('left').textContent=n>=s.goal?'目標達成':`あと${s.goal-n}語`;$('bar').style.setProperty('--p',Math.min(100,n/s.goal*100)+'%');
+  $('cnt').textContent=`今日 ${n}語`;$('left').textContent=n>=goal?'目標達成':`あと${goal-n}語`;$('bar').style.setProperty('--p',Math.min(100,n/goal*100)+'%');
   $('word').textContent=hear?'？':w[0];
   const type=s.mode==='type'&&!open;$('typ').hidden=!type;$('sheet').hidden=s.mode==='type';if(type&&typed!==s.cur){typed=s.cur;$('typ').replaceChildren(...typer(w[7],w[0],r=>{const ok=r.every(x=>x.ok);open=true;show();$('res').replaceChildren(result(r));say('w');$('msg').textContent=ok?'正解です。':'赤い字のところを、音を聞いて確かめましょう。'}));}
   if(!open){$('res').replaceChildren()}
   $('hint').textContent=open?'':type?'ピンインを打つ。声調は1〜4か下の印で':hear?'聞いて、漢字と意味を思い出す':'読み方と意味が1秒で出なければ「もう一度」';
-  $('py').textContent=w[1];$('ja').textContent=w[2];$('note').textContent=w[6]?'注意：'+w[6]:'';
+  $('py').textContent=w[1];$('ja').textContent=w[2];$('note').textContent=w[6]?(/^セット/.test(w[6])?'':'注意：')+w[6]:'';
   $('ez').textContent=w[3];$('ep').textContent=w[4];$('ej').textContent=w[5];
   $('sheet').classList.toggle('off',open);$('answer').inert=!open;
   $('ps').disabled=!open;$('prev').disabled=!back.length;
@@ -1032,6 +1060,11 @@ $('mSee').onclick=()=>mode('see');$('mHear').onclick=()=>mode('hear');$('mType')
 $('ok').onclick=()=>step(true);$('again').onclick=()=>step(false);
 $('prev').onclick=()=>{stop();if(back.length){s=JSON.parse(back.pop());go(s.cur);save()}};
 
+// 組の切り替え
+const deck=d=>{if(d===dk||!D[d].W.length)return;stop();au.pause();if(dirty){clearTimeout(timer);push()}try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+  dk=d;W=D[d].W;KEY=D[d].key;packs=D[d].packs;back=[];const f=open1();jumps();go(s.cur);save();if(!$('log').hidden)record();else if(f)$('msg').textContent=`新しい語が${f}語入りました。`;try{localStorage.setItem('akasheet-deck',d)}catch{}};
+for(const e of document.querySelectorAll('.deck'))e.append(...D.map((v,i)=>E('button',`${v.name} ${v.W.length}語`,[],{'data-d':i,onclick:()=>deck(i)})));
+const jumps=()=>$('jump').replaceChildren(...Array.from({length:Math.ceil(W.length/PACK)},(_,n)=>{const o=E('option',`${n*PACK+1}番から`);o.value=n;return o}));
 const record=()=>{
   const days=[-6,-5,-4,-3,-2,-1,0].map(d=>[d,s.log[day(d)]||0]),max=Math.max(s.goal,...days.map(d=>d[1]));
   $('week').replaceChildren(...days.map(([d,n])=>{const x=new Date();x.setDate(x.getDate()+d);const i=E('i');i.style.setProperty('--h',Math.max(18,n/max*110)+'px');const c=E('div',null,[E('span',n),i,E('span',d?'日月火水木金土'[x.getDay()]:'今日')]);if(n)c.className='on';return c}));
@@ -1042,10 +1075,11 @@ const record=()=>{
   $('goal').value=s.goal;$('jump').value=Math.floor(s.base/PACK);
 };
 $('goal').append(...[30,50,100,150,200,300].map(n=>{const o=E('option',n+'語');o.value=n;return o}));
-$('jump').append(...Array.from({length:Math.ceil(W.length/PACK)},(_,n)=>{const o=E('option',`${n*PACK+1}番から`);o.value=n;return o}));
+jumps();
 $('goal').onchange=e=>{s.goal=+e.target.value;show();save()};
 $('jump').onchange=e=>{stop();s.base=+e.target.value*PACK;s.again=[];back=[];go(s.base);save();record()};
 addEventListener('keydown',e=>{if(e.key===' '&&!$('words').hidden&&!e.target.matches('button,select,input,textarea')){e.preventDefault();open?say('s'):flip()}});
+try{if(localStorage.getItem('akasheet-deck')==='1')setTimeout(()=>deck(1))}catch{}
 if(fresh)setTimeout(()=>{$('msg').textContent=`新しい語が${fresh}語入りました。`},300);
 show();
 
@@ -1300,10 +1334,12 @@ if('serviceWorker' in navigator){
 }
 
 // 記録の引き継ぎ。単語と文章の記録をまとめて文字にする
-$('exp').onclick=async()=>{const c=$('code');c.value=JSON.stringify({akasheet:1,s,x,y});c.select();let ok=false;try{await navigator.clipboard.writeText(c.value);ok=true}catch{}$('moved').textContent=ok?'コピーしました。':'上の文字を全部選んでコピーしてください。'};
+const kept=d=>{if(d===dk)return s;try{return JSON.parse(localStorage.getItem(D[d].key))||undefined}catch{}};
+$('exp').onclick=async()=>{const c=$('code');c.value=JSON.stringify({akasheet:1,s:kept(0)||S0(),x,y,m:kept(1)});c.select();let ok=false;try{await navigator.clipboard.writeText(c.value);ok=true}catch{}$('moved').textContent=ok?'コピーしました。':'上の文字を全部選んでコピーしてください。'};
 $('imp').onclick=()=>{let o;try{o=JSON.parse($('code').value.trim())}catch{}
   if(o?.akasheet!==1||typeof o.s?.base!=='number'||typeof o.s.log!=='object'){$('moved').textContent='記録の文字を読めませんでした。最初から最後まで貼ってあるか確かめてください。';return}
-  stop();s={...fix(o.s),n:W.length};s.again=(s.again||[]).filter(a=>a.i<W.length);back=[];go(s.cur);save();if(o.x?.tr&&o.x.py){x={tr:o.x.tr,py:o.x.py,t:0};xsave()}if(o.y?.seen){y=yfix(o.y);yq=null;ysave()}
+  deck(0);stop();if(o.m?.log)try{localStorage.setItem(D[1].key,JSON.stringify(o.m))}catch{}
+  s={...fix(o.s),n:W.length};s.again=(s.again||[]).filter(a=>a.i<W.length);back=[];go(s.cur);save();if(o.x?.tr&&o.x.py){x={tr:o.x.tr,py:o.x.py,t:0};xsave()}if(o.y?.seen){y=yfix(o.y);yq=null;ysave()}
   record();$('code').value='';$('moved').textContent='記録を読み込みました。'};
 const view=v=>{stop();run++;au.pause();for(const e of document.querySelectorAll('.view'))e.hidden=e.id!==v;if(v==='text')texts();if(v==='syn')syns();if(v==='log')record();if(v==='words')show();scrollTo(0,0)};
 for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>view(b.dataset.v);
@@ -1321,8 +1357,8 @@ window.claude?.use?.('sample').then(v=>{sample=v;const a=$('ask');if(a){a.hidden
   ref=db.doc('progress/main');
   for(let k=0;k<4;k++){try{
     const d=await ref.get();if(!d.exists&&d.metadata?.fromCache)throw 0;
-    if(d.exists&&(d.data().t||0)>s.t){stop();s=fix(JSON.parse(JSON.stringify(d.data())));back=[];go(s.cur);s.n=W.length;if(!$('log').hidden)record()}
-    ready=true;$('saved').textContent='記録はアカウントに保存されています。';if(s.t&&(!d.exists||(d.data().t||0)<s.t))push();return
+    if(d.exists&&(d.data().t||0)>(kept(0)?.t||0)){deck(0);stop();s=fix(JSON.parse(JSON.stringify(d.data())));back=[];go(s.cur);s.n=W.length;if(!$('log').hidden)record()}
+    ready=true;$('saved').textContent='記録はアカウントに保存されています。';if(!dk&&s.t&&(!d.exists||(d.data().t||0)<s.t))push();return
   }catch{await wait(3000)}}
 })();
 }
