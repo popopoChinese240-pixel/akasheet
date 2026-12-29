@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="赤シート中国語"><meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#191516">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#191516);--ink:light-dark(#1c1a1b,#f5f1f1);--gray:light-dark(#625c5e,#b5abad);--line:light-dark(#d9d3d4,#4a4143);--well:light-dark(#f5f2f2,#272022);--red:light-dark(#d32f2f,#b3262b);--redtext:light-dark(#b71c1c,#ff9a96)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191516);--ink:light-dark(#1c1a1b,#f5f1f1);--gray:light-dark(#625c5e,#b5abad);--line:light-dark(#d9d3d4,#4a4143);--well:light-dark(#f5f2f2,#272022);--red:light-dark(#d32f2f,#b3262b);--redtext:light-dark(#b71c1c,#ff9a96);--ok:light-dark(#25803a,#2f8a45);--oktext:light-dark(#1b6b2e,#7fd694);--none:light-dark(#d9d3d4,#4a4143)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -34,13 +34,21 @@ button:disabled{opacity:.35}
 #sheet{position:absolute;inset:0 -16px;width:calc(100% + 32px);border:0;border-radius:0;background:var(--red);color:#fff;font-size:20px;font-weight:600;transition:transform .28s ease}
 #sheet.off{transform:translateY(110%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
 #half{overflow:clip;overflow-clip-margin:16px}
-#ok{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#ok{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}#again{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.seg{display:flex;background:var(--well);border:1px solid var(--line);border-radius:14px;padding:3px}.seg button{flex:1;border:0;border-radius:11px;min-height:38px;font-weight:600}
+#front{position:relative}.dot{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;flex:none;font-size:12px;line-height:1;font-weight:700;color:#fff;border:2px solid var(--none)}.dot.y{background:var(--ok);border-color:var(--ok)}.dot.n{background:var(--red);border-color:var(--red)}
+#mark{position:absolute;top:4px;right:0;width:34px;height:34px;font-size:20px;border-width:3px}
+#day #bar::before{display:none}#bar{display:block}#pos{min-height:36px;padding:0 10px;font-size:14px;color:inherit;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 10px;border-radius:12px;font-size:18px;font-weight:600;min-height:46px}.grid .now{outline:2px solid var(--ink)}
+.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:16px}.sum span{display:inline-flex;gap:6px;align-items:center}
+#end .row button{padding:0 4px}
 #msg{font-size:14px;color:var(--gray);min-height:21px;margin:0;text-align:center}
-@media(max-height:830px){main{gap:8px;padding:8px 16px;min-height:500px}#front{min-height:92px}#word{font-size:52px}#half{min-height:236px}#answer{gap:3px;padding:4px}#ex{padding:10px 14px;margin-top:4px}#py{font-size:24px}#ja{font-size:18px}button,select{min-height:42px}#msg{min-height:18px;font-size:13px}}
+@media(max-height:930px){main{gap:8px;padding:8px 16px;min-height:500px}#front{min-height:92px}#word{font-size:52px}#half{min-height:236px}#answer{gap:3px;padding:4px}#ex{padding:10px 14px;margin-top:4px}#py{font-size:24px}#ja{font-size:18px}button,select{min-height:42px}#msg{min-height:18px;font-size:13px}}
+@media(max-height:700px){#half{min-height:180px}#front{min-height:84px}.deck button,.seg button{min-height:34px}}
 @media(prefers-reduced-motion:reduce){#sheet,#sheet.off{transition:none}}
 .deck button{min-height:36px;font-size:15px}
 #day{display:flex;gap:10px;align-items:center;font-size:14px}#day b{font-size:17px}
-#day i,#secs i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}#day i::before,#secs i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
+#day i,#secs i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}#day i::before,#secs i.old::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
 #log{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:2;padding:12px 16px 32px}#log>div{max-width:588px;margin:auto}
 #log h2{font-size:17px;margin:24px 0 8px}#log[hidden]{display:none}
 #week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:var(--gray);align-items:end}
@@ -108,15 +116,17 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 </style></head><body><main id="words" class="view">
 <header><nav aria-label="画面"><button data-v="words" aria-current="page">単語</button><button data-v="syn">類義語</button><button data-v="text">文章</button><button data-v="tracks">音声</button><button data-v="log">記録</button></nav></header>
 <div class="row deck" role="group" aria-label="単語の組"></div>
-<div id="day"><b id="cnt"></b><i id="bar"></i><span id="left"></span><span id="pos"></span></div>
-<div class="row" role="group" aria-label="出し方"><button id="mSee">見て</button><button id="mHear">聞いて</button><button id="mType">打って</button><button id="auto" aria-pressed="false">連続</button></div>
+<div class="seg" role="group" aria-label="覚えるかテストか"><button id="tStudy">覚える</button><button id="tTest">テスト</button></div>
+<div id="day"><b id="cnt"></b><i id="bar" role="img"></i><button id="pos" aria-label="一覧を開く"></button></div>
+<div class="row" id="rStudy" role="group" aria-label="覚え方"><button id="cover">赤シート</button><button id="auto" aria-pressed="false">連続</button></div>
+<div class="row" id="rTest" role="group" aria-label="テストの出し方"><button id="mSee">見て</button><button id="mHear">聞いて</button><button id="mType">打って</button></div>
 <div id="end" hidden></div>
-<button id="front" class="card" aria-label="単語の発音を聞く"><span id="word" lang="zh-Hans"></span><small id="hint"></small></button>
+<button id="front" class="card" aria-label="単語の発音を聞く"><span id="word" lang="zh-Hans"></span><small id="hint"></small><span id="mark" class="dot"></span></button>
 <div id="half" class="card"><div id="answer"><div id="res"></div><div id="py"></div><div id="ja"></div><div id="note"></div>
 <button id="ex" aria-label="例文の発音を聞く"><span id="ez" lang="zh-Hans"></span><span id="ep"></span><span id="ej"></span></button></div>
 <button id="sheet">めくる</button><div id="typ" hidden></div></div>
 <div class="row card"><button id="pw">単語</button><button id="ps">例文</button><button id="slow" aria-pressed="false">ゆっくり</button></div>
-<div class="row card"><button id="prev">前へ</button><button id="again">もう一度</button><button id="ok">覚えた</button></div>
+<div class="row card"><button id="prev">前へ</button><button id="again">× もう一度</button><button id="ok">✓ 覚えた</button><button id="fwd" class="pri">次へ</button></div>
 <p id="msg" role="status"></p>
 </main>
 <section id="syn" class="view" hidden aria-label="類義語">
@@ -129,7 +139,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">文章</button><button data-v="tracks">音声</button><button data-v="log" aria-current="page">記録</button></nav></header>
 <div class="row deck" role="group" aria-label="単語の組" style="margin-top:12px"></div>
 <h2>この7日に覚えた語</h2><div id="week"></div>
-<h2 id="lap"></h2><div id="secs"></div>
+<h2 id="lap">テストの結果</h2><div id="secs"></div>
 <h2>間違えた語</h2><div id="miss"></div>
 <h2>設定</h2><div id="set"><label for="goal">1日の目標</label><select id="goal"></select></div>
 <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px"><label for="jump">見る組</label><select id="jump"></select></div>
@@ -954,14 +964,16 @@ const $=i=>document.getElementById(i),PACK=25,SEC=100;
 // 組：5級の語と、本人が送ったわからない語（復習）。記録は組ごとに別。切り替えると W・KEY・packs・s が入れ替わる
 const D=[{name:'5級',W:MAIN,key:'akasheet-v2',file:'audio',packs:{}},{name:'復習',W:MY,key:'akasheet-my-v1',file:'my',packs:{}}];
 let dk=0,W=MAIN,KEY=D[0].key,packs=D[0].packs;
-// s: 保存する記録。base=番号順の現在地, again=わからなかった語, rv=見直し中の語の列, rn=見直しの総数, end=見終わった範囲[始,終]（まとめの画面を出す）, log=日ごとの語数, miss=間違えた回数, t=最後に変えた時刻
-const S0=()=>({base:0,cur:0,turn:0,lap:1,again:[],rv:[],rn:0,end:null,log:{},miss:{},goal:100,mode:'see',slow:false,n:0,t:0});let s=S0();
+// s: 保存する記録。base=番号順の現在地, again=わからなかった語, rv=見直し中の語の列, rn=見直しの総数, res=テストの最新の結果（1=覚えた 0=まだ）, tab=study(覚える)/test(テスト), sp=覚えるの現在地, cover=赤シート, end=見終わった範囲[始,終]（まとめの画面を出す）, log=日ごとの語数, miss=間違えた回数, t=最後に変えた時刻
+const S0=()=>({base:0,cur:0,turn:0,lap:1,again:[],rv:[],rn:0,end:null,res:{},tab:'study',sp:-1,cover:true,log:{},miss:{},goal:100,mode:'see',slow:false,n:0,t:0});let s=S0();
 let open=false,auto=false,typed=-1,run=0,back=[],pend,ref=null,ready=false,timer,busy=false,dirty=false;
-const fix=o=>{const r={...S0(),...o},ok=i=>i>=0&&i<W.length;if(!ok(r.base))r.base=0;r.again=(r.again||[]).filter(a=>ok(a.i));r.rv=(r.rv||[]).filter(ok);r.cur=r.rv[0]??r.base;return r};
+const fix=o=>{const r={...S0(),...o},ok=i=>i>=0&&i<W.length;if(!ok(r.base))r.base=0;r.again=(r.again||[]).filter(a=>ok(a.i));r.rv=(r.rv||[]).filter(ok);if(!o?.res)r.res=Object.fromEntries(r.again.map(a=>[a.i,0]));   // 前の版の記録には結果がないので「もう一度」の語だけ赤にする
+  if(!ok(r.sp))r.sp=r.rv[0]??r.base;r.cur=r.tab==='test'?r.rv[0]??r.base:r.sp;return r};
+const SS=()=>s.tab==='study';
 const setOf=i=>{const a=Math.floor(i/SEC)*SEC;return [a,Math.min(a+SEC,W.length)]};   // 100語ずつの組
 const open1=()=>{   // 今の組の記録を読む。戻り値は新しく増えた語数
   s=S0();try{s=fix(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
-  if(s.n&&s.n<W.length&&s.lap>1&&s.base<s.n){s.base=s.cur=s.n;s.rv=[];s.end=null}   // 一巡した後に語が増えたら、新しい語から始める
+  if(s.n&&s.n<W.length&&(s.lap>1||Object.keys(s.res).length>=s.n)&&s.base<s.n){s.base=s.cur=s.sp=s.n;s.rv=[];s.end=null}   // 一巡した後に語が増えたら、新しい語から始める
   const f=s.n&&s.n<W.length?W.length-s.n:0;s.n=W.length;return f};
 const fresh=open1();
 const day=(d=0)=>{const x=new Date();x.setDate(x.getDate()+d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
@@ -1027,54 +1039,85 @@ const typer=(exp,chars,done,o={})=>{
   f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}});
   return [f,tones,E('button','答え合わせ',[],{className:'pri',onclick:go})];
 };
+// 結果の印。色だけに頼らず ✓ と × も入れる
+const paint=(e,i)=>{const r=s.res[i];e.className='dot'+(r===1?' y':r===0?' n':'');e.textContent=r===1?'✓':r===0?'×':'';e.setAttribute('role','img');e.setAttribute('aria-label',r===1?'覚えた':r===0?'まだ覚えていない':'テストしていない');return e};
+const count=(a,z)=>{let y=0,n=0;for(let i=a;i<z;i++)s.res[i]===1?y++:s.res[i]===0&&n++;return [y,n,z-a-y-n]};
+const strip=(e,a,z)=>{const c=i=>s.res[i]===1?'var(--ok)':s.res[i]===0?'var(--red)':'var(--line)',p=i=>((i-a)/(z-a)*100).toFixed(2)+'%',g=[];for(let i=a,j;i<z;i=j){for(j=i+1;j<z&&c(j)===c(i);)j++;g.push(`${c(i)} ${p(i)} ${p(j)}`)}
+  e.style.background=`linear-gradient(90deg,${g.join(',')})`;const [y,n,m]=count(a,z);e.setAttribute('aria-label',`覚えた${y}、まだ${n}、テスト前${m}`)};
+let pn=null;   // 一時的に出す画面。{k:'list',a:組の始め} か {k:'fin',a,z}（覚えるを最後まで見た）
 const show=()=>{
-  const w=W[s.cur],hear=s.mode==='hear'&&!open,n=s.log[day()]||0,goal=dk?Math.min(s.goal,W.length):s.goal;
+  const st=SS(),M=st?'see':s.mode,panel=!!pn||!st&&!!s.end;
+  const w=W[s.cur],hear=M==='hear'&&!open,n=s.log[day()]||0,goal=dk?Math.min(s.goal,W.length):s.goal;if(st&&!s.cover&&!auto)open=true;
   for(const b of document.querySelectorAll('[data-d]'))b.setAttribute('aria-pressed',+b.dataset.d===dk);
-  const [sa,sz]=setOf(s.cur);$('pos').textContent=s.end?'':s.rv.length?`見直し ${s.rn-s.rv.length+1}/${s.rn}`:`${sa+1}〜${sz}番 ${s.cur-sa+1}/${sz-sa}`;
-  for(const e of document.querySelectorAll('.card'))e.hidden=!!s.end;$('end').hidden=!s.end;if(s.end)ending();
-  $('cnt').textContent=`今日 ${n}語`;$('left').textContent=n>=goal?'目標達成':`あと${goal-n}語`;$('bar').style.setProperty('--p',Math.min(100,n/goal*100)+'%');
+  const [sa,sz]=setOf(s.cur);$('pos').textContent=pn?.k==='list'?'閉じる':(!st&&s.end?`${s.end[0]+1}〜${s.end[1]}番`:!st&&s.rv.length?`見直し ${s.rn-s.rv.length+1}/${s.rn}`:`${sa+1}〜${sz}番 ${s.cur-sa+1}/${sz-sa}`)+' ▾';strip($('bar'),...(pn?setOf(pn.a):!st&&s.end||[sa,sz]));paint($('mark'),s.cur);
+  $('tStudy').setAttribute('aria-pressed',st);$('tTest').setAttribute('aria-pressed',!st);$('rStudy').hidden=!st;$('rTest').hidden=st;$('again').hidden=$('ok').hidden=st;$('fwd').hidden=!st;$('cover').setAttribute('aria-pressed',s.cover);
+  for(const e of document.querySelectorAll('.card'))e.hidden=panel;$('end').hidden=!panel;if(pn)pn.k==='list'?listing():finish();else if(panel)ending();
+  $('cnt').textContent=`今日 ${n}語`;$('cnt').style.color=n>=goal?'var(--oktext)':'';
   $('word').textContent=hear?'？':w[0];
-  const type=s.mode==='type'&&!open;$('typ').hidden=!type;$('sheet').hidden=s.mode==='type';if(type&&typed!==s.cur){typed=s.cur;$('typ').replaceChildren(...typer(w[7],w[0],r=>{const ok=r.every(x=>x.ok);open=true;show();$('res').replaceChildren(result(r));say('w');$('msg').textContent=ok?'正解です。':'赤い字のところを、音を聞いて確かめましょう。'}));}
+  const type=M==='type'&&!open;$('typ').hidden=!type;$('sheet').hidden=M==='type'||st&&!s.cover;if(type&&typed!==s.cur){typed=s.cur;$('typ').replaceChildren(...typer(w[7],w[0],r=>{const ok=r.every(x=>x.ok);open=true;show();$('res').replaceChildren(result(r));say('w');$('msg').textContent=ok?'正解です。':'赤い字のところを、音を聞いて確かめましょう。'}));}
   if(!open){$('res').replaceChildren()}
-  $('hint').textContent=open?'':type?'ピンインを打つ。声調は1〜4か下の印で':hear?'聞いて、漢字と意味を思い出す':'1秒で出なければ「もう一度」（最後に見直す）';
+  $('hint').textContent=open?'':type?'ピンインを打つ。声調は1〜4か下の印で':hear?'聞いて、漢字と意味を思い出す':st?'1秒で読み方と意味が出るまで':'1秒で出なければ「もう一度」';
   $('py').textContent=w[1];$('ja').textContent=w[2];$('note').textContent=w[6]?(/^セット/.test(w[6])?'':'注意：')+w[6]:'';
   $('ez').textContent=w[3];$('ep').textContent=w[4];$('ej').textContent=w[5];
   $('sheet').classList.toggle('off',open);$('answer').inert=!open;
-  $('ps').disabled=!open;$('prev').disabled=!back.length;
+  $('ps').disabled=!open;$('prev').disabled=st?s.cur===sa:!back.length;
   for(const [id,on] of [['mSee',s.mode==='see'],['mType',s.mode==='type'],['mHear',s.mode==='hear'],['slow',s.slow],['auto',auto]])$(id).setAttribute('aria-pressed',on);
   $('auto').textContent=auto?'止める':'連続';
   const p=Math.floor(s.cur/PACK);load(p);load(p+1);
 };
-const go=i=>{s.cur=i;open=false;typed=-1;$('sheet').style.transition='none';show();void $('sheet').offsetWidth;$('sheet').style.transition=''};
+const go=i=>{s.cur=i;if(SS())s.sp=i;open=false;typed=-1;$('sheet').style.transition='none';show();void $('sheet').offsetWidth;$('sheet').style.transition=''};
 const stop=()=>{run++;pend?.(false);if(auto){auto=false;au.pause();show()}};
 const next=()=>{s.base++;if(s.base>=W.length){s.base=0;s.lap++}};
 // 100語を続けて見る。「もう一度」の語は途中にはさまず、見終わってからまとめて見直す
 const step=known=>{
-  if(s.end)return;stop();back.push(JSON.stringify(s));back=back.slice(-50);
+  if(s.end||SS()||pn)return;stop();back.push(JSON.stringify(s));back=back.slice(-50);
   const i=s.cur;s.turn++;let last=null;
   if(s.rv[0]===i){s.rv.shift();if(!s.rv.length)last=setOf(i)}
   else if(i===s.base){const r=setOf(i);next();if(i+1===r[1])last=r}
   s.again=s.again.filter(a=>a.i!==i);
   if(known)s.log[day()]=(s.log[day()]||0)+1;else{s.again.push({i});s.miss[i]=(s.miss[i]||0)+1}
+  s.res[i]=+known;
   s.end=last;go(s.rv[0]??s.base);save();
   if(s.end)scrollTo(0,0);else if(s.mode==='hear')say('w');
 };
-// 100語を見終わったときのまとめ
-const ending=()=>{
-  const [a,z]=s.end,m=s.again,n=z-a,act=f=>()=>{stop();back.push(JSON.stringify(s));s.end=null;f();go(s.rv[0]??s.base);save();if(s.mode==='hear')say('w')};
-  $('end').replaceChildren(...[E('h2',`${a+1}〜${z}番を見終わりました`),E('p',m.length?`わからなかった語が${m.length}語あります。`:'全部覚えました。'),
-    m.length&&E('button',`わからなかった${m.length}語を見直す`,[],{id:'eRev',className:'pri',onclick:act(()=>{s.rv=m.map(v=>v.i);s.rn=s.rv.length;s.again=[]})}),
-    E('button',s.base?`次の組へ（${s.base+1}番から）`:'最初の組へ（1番から）',[],{id:'eNext',className:m.length?'':'pri',onclick:act(()=>{s.again=[]})}),
-    E('button',`この${n}語をもう一度`,[],{id:'eAll',onclick:act(()=>{if(!s.base&&z===W.length)s.lap=Math.max(1,s.lap-1);s.base=a;s.again=[]})}),
-    E('button','1つ前の語に戻る',[],{disabled:!back.length,onclick:()=>$('prev').onclick()}),
-    m.length&&E('details',null,[E('summary','わからなかった語の一覧'),E('div',null,m.map(v=>wrow(v.i)),{className:'lines'})])].filter(Boolean));
+const testAt=()=>s.rv[0]??s.base;   // テストの現在地
+const sums=(a,z)=>{const [y,n,m]=count(a,z),d=(c,t,l)=>E('span',null,[E('i',t,[],{className:'dot '+c,style:'font-style:normal'}),l]);return E('div',null,[d('y','✓',`覚えた ${y}`),d('n','×',`まだ ${n}`),m&&d('','',`テスト前 ${m}`)],{className:'sum'})};
+const study=i=>{stop();pn=null;back=[];s.tab='study';go(i);save();scrollTo(0,0)};
+const redo=(l,o)=>E('button',`× の${l.length}語だけテスト`,[],{...o,onclick:()=>{stop();pn=null;back.push(JSON.stringify(s));s.tab='test';s.end=null;s.rv=l;s.rn=l.length;s.again=s.again.filter(v=>!l.includes(v.i));go(testAt());save();scrollTo(0,0);if(s.mode==='hear')say('w')}});
+const reds=(a,z)=>{const r=[];for(let i=a;i<z;i++)if(s.res[i]===0)r.push(i);return r};
+const testAll=a=>{stop();pn=null;s.tab='test';s.base=a;s.again=[];s.rv=[];s.end=null;back=[];go(a);save();scrollTo(0,0);if(s.mode==='hear')say('w')};
+// 「テスト」に移る。見ていた組と違う組の途中なら、見ていた組の最初から
+const toTest=()=>{
+  if(!SS()&&!pn)return;stop();const a=setOf(pn?pn.a:s.cur)[0];if(!SS()){pn=null;show();return}
+  const at=s.end?s.end[0]:setOf(testAt())[0];if(at!==a)return testAll(a);
+  pn=null;back=[];s.tab='test';go(testAt());save();if(s.mode==='hear'&&!s.end)say('w');
 };
+const toStudy=()=>{if(SS()){if(pn){pn=null;show()}return}const a=s.end?s.end[0]:setOf(s.cur)[0];study(setOf(s.sp)[0]===a?s.sp:a)};
+// テストで100語を見終わったときのまとめ
+const ending=()=>{
+  const [a,z]=s.end,m=s.again.map(v=>v.i),n=z-a;
+  $('end').replaceChildren(...[E('h2',`${a+1}〜${z}番のテストが終わりました`),sums(a,z),
+    m.length&&redo(m,{id:'eRev',className:'pri'}),
+    E('button',s.base%SEC?`続きへ（${s.base+1}番から）`:s.base?`次の組へ（${s.base+1}番から）`:'最初の組へ（1番から）',[],{id:'eNext',className:m.length?'':'pri',onclick:()=>{s.end=null;s.again=[];if(s.base%SEC){back=[];go(s.base);save()}else study(s.base)}}),
+    E('button',`この${n}語をもう一度テスト`,[],{id:'eAll',onclick:()=>testAll(a)}),
+    E('button','1つ前の語に戻る',[],{disabled:!back.length,onclick:()=>$('prev').onclick()}),cells(a,z)].filter(Boolean));
+};
+// 「覚える」を最後まで見たとき
+const finish=()=>{const {a,z}=pn,b=z<W.length?z:0;$('end').replaceChildren(E('h2',`${a+1}〜${z}番を見終わりました`),
+  E('button',`この${z-a}語をテスト`,[],{id:'fTest',className:'pri',onclick:()=>testAll(a)}),E('button',`この${z-a}語をもう一度見る`,[],{onclick:()=>study(a)}),
+  E('button',b?`次の組を見る（${b+1}番から）`:'最初の組を見る（1番から）',[],{onclick:()=>study(b)}),E('button','1つ前の語に戻る',[],{onclick:()=>{pn=null;show()}}))};
+// 組の語の一覧。印つき。押すとその語のカードへ
+const cells=(a,z)=>E('div',null,Array.from({length:z-a},(_,k)=>E('button',null,[E('span',W[a+k][0],[],{lang:'zh-Hans'}),paint(E('i'),a+k)],{className:a+k===s.cur?'now':'',onclick:()=>study(a+k)})),{className:'grid'});
+const listing=()=>{const [a,z]=setOf(pn.a),r=reds(a,z),mv=(d,l,t)=>E('button',l,[],{'aria-label':t,disabled:a+d<0||a+d>=W.length,style:'flex:0 0 52px',onclick:()=>{pn={k:'list',a:a+d};show()}});
+  $('end').replaceChildren(...[E('div',null,[mv(-SEC,'‹','前の組'),E('h2',`${a+1}〜${z}番`,[],{style:'text-align:center'}),mv(SEC,'›','次の組')],{className:'row'}),sums(a,z),
+    E('div',null,[E('button','最初から見る',[],{onclick:()=>study(a)}),E('button','全部テスト',[],{id:'lAll',onclick:()=>testAll(a)})],{className:'row'}),r.length&&redo(r,{id:'lRed',className:'pri'}),cells(a,z)].filter(Boolean))};
+const fwd=()=>{stop();const [a,z]=setOf(s.cur);if(s.cur+1<z)go(s.cur+1);else{pn={k:'fin',a,z};show();scrollTo(0,0)}save()};
 const wrow=(i,n)=>{const w=W[i],b=E('b',w[0]);b.lang='zh-Hans';const x=E('button',null,[b,E('span',null,[E('em',w[1]),E('span',w[2])]),n&&E('small',n)]);x.onclick=async()=>{stop();await load(Math.floor(i/PACK));say('w',i)};load(Math.floor(i/PACK));return x};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // 連続音読（今の100語をくり返す）：単語 → 答え → 単語 → 例文 → 間（ここで声に出す）
 const play=async()=>{
-  if(s.end)return;
-  if(s.mode==='type')s.mode='see';auto=true;open=false;const me=++run,ok=()=>me===run;show();
+  if(pn){pn=null;show()}
+  auto=true;open=false;const me=++run,ok=()=>me===run;show();
   for(let i=s.cur;ok();i=i+1<setOf(i)[1]?i+1:setOf(i)[0]){
     if(i!==s.cur)go(i);
     while(ok()&&!has(i)){$('msg').textContent='音声を読み込んでいます。';load(Math.floor(i/PACK));await wait(500)}
@@ -1085,34 +1128,35 @@ const play=async()=>{
     await say('s');if(!ok())return;$('msg').textContent='声に出して読む';await wait(Math.max(3000,(au.duration||2)*1400));
   }
 };
-const flip=()=>{if(s.end)return;stop();open=true;show();say('w')};
+const flip=()=>{if(pn||!SS()&&s.end)return;stop();open=true;show();say('w')};
 $('sheet').onclick=flip;$('front').onclick=$('pw').onclick=()=>{stop();say('w')};
 $('ps').onclick=$('ex').onclick=()=>{stop();say('s')};
 $('slow').onclick=()=>{s.slow=!s.slow;au.playbackRate=s.slow?.75:1;show();save()};
 $('auto').onclick=()=>{if(auto)stop();else play()};
-const mode=m=>{stop();s.mode=m;open=false;typed=-1;show();save();if(m==='hear'&&!s.end)say('w')};
+const mode=m=>{stop();pn=null;s.mode=m;open=false;typed=-1;show();save();if(m==='hear'&&!s.end)say('w')};
 $('mSee').onclick=()=>mode('see');$('mHear').onclick=()=>mode('hear');$('mType').onclick=()=>mode('type');
 $('ok').onclick=()=>step(true);$('again').onclick=()=>step(false);
-$('prev').onclick=()=>{stop();if(back.length){s=JSON.parse(back.pop());go(s.cur);save()}};
+$('tStudy').onclick=toStudy;$('tTest').onclick=toTest;$('fwd').onclick=fwd;$('cover').onclick=()=>{stop();s.cover=!s.cover;open=false;show();save()};
+$('pos').onclick=()=>{stop();pn=pn?.k==='list'?null:{k:'list',a:pn?pn.a:!SS()&&s.end?s.end[0]:setOf(s.cur)[0]};show();scrollTo(0,0)};
+$('prev').onclick=()=>{stop();if(SS()){if(s.cur>setOf(s.cur)[0]){go(s.cur-1);save()}return}if(back.length){s=JSON.parse(back.pop());go(s.cur);save()}};
 
 // 組の切り替え
 const deck=d=>{if(d===dk||!D[d].W.length)return;stop();au.pause();if(dirty){clearTimeout(timer);push()}try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
-  dk=d;W=D[d].W;KEY=D[d].key;packs=D[d].packs;back=[];const f=open1();jumps();go(s.cur);save();if(!$('log').hidden)record();else if(f)$('msg').textContent=`新しい語が${f}語入りました。`;try{localStorage.setItem('akasheet-deck',d)}catch{}};
+  dk=d;W=D[d].W;KEY=D[d].key;packs=D[d].packs;back=[];pn=null;const f=open1();jumps();go(s.cur);save();if(!$('log').hidden)record();else if(f)$('msg').textContent=`新しい語が${f}語入りました。`;try{localStorage.setItem('akasheet-deck',d)}catch{}};
 for(const e of document.querySelectorAll('.deck'))e.append(...D.map((v,i)=>E('button',`${v.name} ${v.W.length}語`,[],{'data-d':i,onclick:()=>deck(i)})));
 const jumps=()=>$('jump').replaceChildren(...Array.from({length:Math.ceil(W.length/SEC)},(_,n)=>{const o=E('option',`${n*SEC+1}〜${Math.min(W.length,(n+1)*SEC)}番`);o.value=n;return o}));
 const record=()=>{
   const days=[-6,-5,-4,-3,-2,-1,0].map(d=>[d,s.log[day(d)]||0]),max=Math.max(s.goal,...days.map(d=>d[1]));
   $('week').replaceChildren(...days.map(([d,n])=>{const x=new Date();x.setDate(x.getDate()+d);const i=E('i');i.style.setProperty('--h',Math.max(18,n/max*110)+'px');const c=E('div',null,[E('span',n),i,E('span',d?'日月火水木金土'[x.getDay()]:'今日')]);if(n)c.className='on';return c}));
-  $('lap').textContent=`番号順 ${s.lap}周目`;
-  $('secs').replaceChildren(...Array.from({length:Math.ceil(W.length/SEC)},(_,k)=>{const z=Math.min(SEC,W.length-k*SEC),n=Math.max(0,Math.min(z,s.base-k*SEC)),i=E('i');i.style.setProperty('--p',n/z*100+'%');return E('div',null,[E('span',`${k*SEC+1}〜${k*SEC+z}番`),i,E('span',`${n}/${z}`)])}));
+  $('secs').replaceChildren(...Array.from({length:Math.ceil(W.length/SEC)},(_,k)=>{const [a,z]=setOf(k*SEC),i=E('i',null,[],{role:'img'});strip(i,a,z);return E('div',null,[E('span',`${a+1}〜${z}番`),i,E('span',`${count(a,z)[0]}/${z-a}`)])}));
   const m=Object.entries(s.miss).sort((a,b)=>b[1]-a[1]).slice(0,60);
-  $('miss').replaceChildren(...m.length?m.map(([i,n])=>wrow(+i,n+'回')):[E('p','「もう一度」を押した語がここに並びます。')]);
-  $('goal').value=s.goal;$('jump').value=Math.floor(s.base/SEC);
+  $('miss').replaceChildren(...m.length?m.map(([i,n])=>wrow(+i,n+'回')):[E('p','テストで「もう一度」を押した語がここに並びます。')]);
+  $('goal').value=s.goal;$('jump').value=Math.floor(s.cur/SEC);
 };
 $('goal').append(...[30,50,100,150,200,300].map(n=>{const o=E('option',n+'語');o.value=n;return o}));
 jumps();
 $('goal').onchange=e=>{s.goal=+e.target.value;show();save()};
-$('jump').onchange=e=>{stop();s.base=+e.target.value*SEC;s.again=[];s.rv=[];s.end=null;back=[];go(s.base);save();record()};
+$('jump').onchange=e=>{study(+e.target.value*SEC);record()};
 addEventListener('keydown',e=>{if(e.key===' '&&!$('words').hidden&&!e.target.matches('button,select,input,textarea')){e.preventDefault();open?say('s'):flip()}});
 try{if(localStorage.getItem('akasheet-deck')==='1')setTimeout(()=>deck(1))}catch{}
 if(fresh)setTimeout(()=>{$('msg').textContent=`新しい語が${fresh}語入りました。`},300);
