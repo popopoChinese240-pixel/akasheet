@@ -36,7 +36,7 @@ button:disabled{opacity:.35}
 #half{overflow:clip;overflow-clip-margin:16px}
 #ok{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 #msg{font-size:14px;color:var(--gray);min-height:21px;margin:0;text-align:center}
-@media(max-height:780px){main{gap:8px;padding:8px 16px;min-height:500px}#front{min-height:92px}#word{font-size:52px}#half{min-height:236px}#answer{gap:3px;padding:4px}#ex{padding:10px 14px;margin-top:4px}#py{font-size:24px}#ja{font-size:18px}button,select{min-height:42px}#msg{min-height:18px;font-size:13px}}
+@media(max-height:830px){main{gap:8px;padding:8px 16px;min-height:500px}#front{min-height:92px}#word{font-size:52px}#half{min-height:236px}#answer{gap:3px;padding:4px}#ex{padding:10px 14px;margin-top:4px}#py{font-size:24px}#ja{font-size:18px}button,select{min-height:42px}#msg{min-height:18px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){#sheet,#sheet.off{transition:none}}
 .deck button{min-height:36px;font-size:15px}
 #day{display:flex;gap:10px;align-items:center;font-size:14px}#day b{font-size:17px}
@@ -83,7 +83,10 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cov{flex:none;width:54px;height:54px;border-radius:8px;background:var(--red) center/cover;color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
 #mini{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:596px;margin:auto;z-index:3;display:flex;align-items:center;background:var(--well);border:1px solid var(--line);border-radius:32px;padding:4px 10px 4px 14px;box-shadow:0 4px 18px #0003}
 #mini button{border:0;padding:0}#mopen{flex:1;display:flex;gap:12px;align-items:center;text-align:left}#mopen span:last-child{flex:1}#mini .cov{width:42px;height:42px}#mini .pp{width:48px;font-size:22px}
-.pl main{height:calc(100% - 72px)}.pl #log,.pl #text,.pl #tracks{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* 単語と類義語は、語の音を出すと教材の音声が止まるので、小さいプレーヤーを出さずボタンの場所を空ける */
+body:has(#words:not([hidden])) #mini,body:has(#syn:not([hidden])) #mini{display:none}
+main{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.pl #log,.pl #text,.pl #tracks{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #log{top:env(safe-area-inset-top)}
 dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#0006}
 #now{width:100%;max-width:none;height:100%;max-height:none;margin:0}#now>div{max-width:460px;margin:auto;min-height:100%;padding:calc(8px + env(safe-area-inset-top)) 26px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
