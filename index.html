@@ -78,6 +78,11 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--redtext);outl
 .prog{display:flex;gap:10px;align-items:center;font-size:14px}.prog b{font-size:17px}.prog i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
 #end{flex:1;display:flex;flex-direction:column;gap:12px;padding-top:24px}#end h2,#end p{margin:0}#end h2{font-size:22px}#end summary{padding:12px 0;cursor:pointer}
 #ybody,#tbody{display:flex;flex-direction:column;gap:12px}.row button{padding:0 6px}#pos{color:var(--gray)}
+.deck>button{flex:1 1 auto}@media(max-width:350px){.deck button{font-size:13px}}.grid.w{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grid.w button{font-size:16px}
+#typ p{margin:0}#typ .big{font-size:22px;line-height:1.4}.qp{font-size:15px;line-height:1.4;color:var(--redtext)}#typ .opts{gap:8px}#typ .opts button{font-size:20px;min-height:52px;line-height:1.2;padding:4px}#typ .opts small{display:block;font-size:13px;font-weight:400;color:var(--gray)}button.ja{align-self:flex-start;font-size:14px;min-height:38px}p.ja{min-height:38px;font-size:15px;color:var(--gray)}
+#words:has(#hz) #typ{justify-content:flex-start;padding-top:8px}.judge{font-weight:700;font-size:17px;color:var(--oktext)}.judge.n{color:var(--redtext)}
+@media(max-height:740px){.judge{position:absolute;right:4px;top:2px;max-width:55%}}
+.cmp.k{grid-template-columns:7.4em 1fr auto}.cmp.k b{font-size:18px}.cmp.k>*{align-self:center}
 body{padding-top:env(safe-area-inset-top)}
 nav button{padding:0 2px}
 #tracks{max-width:620px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom))}
@@ -119,7 +124,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <div class="seg" role="group" aria-label="覚えるかテストか"><button id="tStudy">覚える</button><button id="tTest">テスト</button></div>
 <div id="day"><b id="cnt"></b><i id="bar" role="img"></i><button id="pos" aria-label="一覧を開く"></button></div>
 <div class="row" id="rStudy" role="group" aria-label="覚え方"><button id="cover">赤シート</button><button id="auto" aria-pressed="false">連続</button></div>
-<div class="row" id="rTest" role="group" aria-label="テストの出し方"><button id="mSee">見て</button><button id="mHear">聞いて</button><button id="mType">打って</button></div>
+<div class="row" id="rTest" role="group" aria-label="テストの出し方"><button id="mSee">見て</button><button id="mHear">聞いて</button><button id="mType">打って</button><button id="mGap" hidden>穴うめ</button><button id="mWrite" hidden>漢字で</button></div>
 <div id="end" hidden></div>
 <button id="front" class="card" aria-label="単語の発音を聞く"><span id="word" lang="zh-Hans"></span><small id="hint"></small><span id="mark" class="dot"></span></button>
 <div id="half" class="card"><div id="answer"><div id="res"></div><div id="py"></div><div id="ja"></div><div id="note"></div>
@@ -990,18 +995,131 @@ const MAIN=[
 {"d": "尽管は事実「～だけれど」。不管は「どんなに～でも」で後ろに疑問の語。既然は「～なら」。除非は「～しない限り」。", "w": [["尽管", "jǐnguǎn", "～だけれども", "尽管很累", "jǐnguǎn hěn lèi", "疲れているけれど", "尽管很累，他还是坚持跑完了。", "Jǐnguǎn hěn lèi, tā háishi jiānchí pǎo wán le.", "疲れていたが、彼は最後まで走りきった。"], ["不管", "bùguǎn", "どんなに～でも", "不管多忙", "bùguǎn duō máng", "どんなに忙しくても", "不管多忙，他每天都学习。", "Bùguǎn duō máng, tā měi tiān dōu xuéxí.", "どんなに忙しくても彼は毎日勉強する。"], ["既然", "jìrán", "～である以上、～なら", "既然来了", "jìrán lái le", "来たからには", "既然你不舒服，就早点儿回家吧。", "Jìrán nǐ bù shūfu, jiù zǎo diǎnr huí jiā ba.", "具合が悪いなら早く帰りなさい。"], ["除非", "chúfēi", "～しない限り", "除非你去", "chúfēi nǐ qù", "あなたが行かない限り", "除非你也去，否则我不去。", "Chúfēi nǐ yě qù, fǒuzé wǒ bú qù.", "あなたも行くのでなければ、私は行かない。"]]},
 {"d": "及时は「手遅れにならず」。按时は「決まった時刻に」。随时は「いつでも」。同时は「同時に」。", "w": [["及时", "jíshí", "間に合うように、すぐに", "及时送医院", "jíshí sòng yīyuàn", "すぐ病院に運ぶ", "幸亏送医院很及时，他没有危险。", "Xìngkuī sòng yīyuàn hěn jíshí, tā méiyǒu wēixiǎn.", "幸い病院に運ぶのが早く、彼に危険はない。"], ["按时", "ànshí", "決まった時間どおりに", "按时吃药", "ànshí chī yào", "時間どおり薬を飲む", "这种药每天都要按时吃。", "Zhè zhǒng yào měi tiān dōu yào ànshí chī.", "この薬は毎日決まった時間に飲むこと。"], ["随时", "suíshí", "いつでも", "随时联系", "suíshí liánxì", "いつでも連絡する", "不管几点，你都可以随时找我。", "Bùguǎn jǐ diǎn, nǐ dōu kěyǐ suíshí zhǎo wǒ.", "何時でも、いつでも私を訪ねていいよ。"], ["同时", "tóngshí", "同時に", "同时出发", "tóngshí chūfā", "同時に出る", "他们两个人同时举起了手。", "Tāmen liǎng gè rén tóngshí jǔ qǐ le shǒu.", "2人は同時に手を挙げた。"]]},
 {"d": "消费はお金を使う。消化は食べ物をこなす。消失は消えてなくなる。取消は予定をやめる。", "w": [["消费", "xiāofèi", "消費する、お金を使う", "消费水平", "xiāofèi shuǐpíng", "消費の水準", "他每个月在网上消费几千块。", "Tā měi gè yuè zài wǎngshàng xiāofèi jǐ qiān kuài.", "彼は毎月ネットで数千元使う。"], ["消化", "xiāohuà", "消化する", "帮助消化", "bāngzhù xiāohuà", "消化を助ける", "饭后散步可以帮助消化。", "Fàn hòu sànbù kěyǐ bāngzhù xiāohuà.", "食後の散歩は消化を助ける。"], ["消失", "xiāoshī", "消えてなくなる", "慢慢消失", "mànmàn xiāoshī", "だんだん消える", "他很快就消失在人群中了。", "Tā hěn kuài jiù xiāoshī zài rénqún zhōng le.", "彼はすぐに人ごみの中に消えた。"], ["取消", "qǔxiāo", "取り消す、中止する", "取消会议", "qǔxiāo huìyì", "会議を取りやめる", "因为下雨，运动会取消了。", "Yīnwèi xià yǔ, yùndònghuì qǔxiāo le.", "雨で運動会は中止になった。"]]}
-];
+],LK=[
+["而", "ér", "そして／一方で（前後で決まる）", "他爱热闹，而我爱安静。", "Tā ài rènao, ér wǒ ài ānjìng.", "彼はにぎやか、私は静かなのが好き。", "漢文の「而」。順接にも逆接にもなる", ["er2"], [5, 1, [["而", "ér"], ["并", "bìng"], ["从而", "cóng'ér"], ["因此", "yīncǐ"]], "Tā ài rènao, ＿＿ wǒ ài ānjìng."]],
+["并", "bìng", "そして（続けて〜する）", "他发现并解决了问题。", "Tā fāxiàn bìng jiějué le wèntí.", "彼は問題を見つけ、解決した。", "動作を足すだけ。「一方で」の意味はない", ["bing4"], [3, 1, [["并", "bìng"], ["因为", "yīnwèi"], ["然而", "rán'ér"], ["否则", "fǒuzé"]], "Tā fāxiàn ＿＿ jiějué le wèntí."]],
+["而且", "érqiě", "そのうえ、しかも", "这家店便宜，而且很好吃。", "Zhè jiā diàn piányi, érqiě hěn hǎochī.", "この店は安くて、しかもおいしい。", "且＝「かつ」。同じ方向に足す", ["er2", "qie3"], [6, 2, [["而且", "érqiě"], ["从而", "cóng'ér"], ["否则", "fǒuzé"], ["反而", "fǎn'ér"]], "Zhè jiā diàn piányi, ＿＿ hěn hǎochī."]],
+["从而", "cóng'ér", "それによって（〜になる）", "他改变方法，从而提高了成绩。", "Tā gǎibiàn fāngfǎ, cóng'ér tígāo le chéngjì.", "やり方を変え、それで成績を上げた。", "前が手段、後ろが成果。足すだけなら而且", ["cong2", "er2"], [6, 2, [["从而", "cóng'ér"], ["反而", "fǎn'ér"], ["否则", "fǒuzé"], ["不过", "búguò"]], "Tā gǎibiàn fāngfǎ, ＿＿ tígāo le chéngjì."]],
+["因而", "yīn'ér", "だから、そのため", "昨天下大雨，因而比赛取消了。", "Zuótiān xià dàyǔ, yīn'ér bǐsài qǔxiāo le.", "昨日は大雨で、そのため試合は中止。", "因＝「因りて」。原因→結果。因此と同じ", ["yin1", "er2"], [6, 2, [["因而", "yīn'ér"], ["反而", "fǎn'ér"], ["要不是", "yàobúshì"], ["否则", "fǒuzé"]], "Zuótiān xià dàyǔ, ＿＿ bǐsài qǔxiāo le."]],
+["然而", "rán'ér", "しかし（書き言葉）", "他很努力，然而还是失败了。", "Tā hěn nǔlì, rán'ér háishi shībài le.", "とても努力したが、やはり失敗した。", "「然り、而れども」。意味は但是と同じ", ["ran2", "er2"], [5, 2, [["然而", "rán'ér"], ["从而", "cóng'ér"], ["因而", "yīn'ér"], ["而且", "érqiě"]], "Tā hěn nǔlì, ＿＿ háishi shībài le."]],
+["反而", "fǎn'ér", "かえって、逆に", "吃了药，反而更疼了。", "Chī le yào, fǎn'ér gèng téng le.", "薬を飲んだら、かえって痛くなった。", "予想と反対の結果になるとき", ["fan3", "er2"], [4, 2, [["反而", "fǎn'ér"], ["从而", "cóng'ér"], ["以便", "yǐbiàn"], ["否则", "fǒuzé"]], "Chī le yào, ＿＿ gèng téng le."]],
+["进而", "jìn'ér", "さらに進んで", "先学会走，进而学会跑。", "Xiān xuéhuì zǒu, jìn'ér xuéhuì pǎo.", "まず歩き、さらに走れるようになる。", "进＝進む。もう一段先へ。6級の語", ["jin4", "er2"], [5, 2, [["进而", "jìn'ér"], ["反而", "fǎn'ér"], ["否则", "fǒuzé"], ["然而", "rán'ér"]], "Xiān xuéhuì zǒu, ＿＿ xuéhuì pǎo."]],
+["因…而…", "yīn…ér…", "〜が原因で…する", "比赛因大雨而取消。", "Bǐsài yīn dàyǔ ér qǔxiāo.", "試合は大雨のため中止になった。", "「〜に因りて」。因のあとに原因が来る", ["yin1", "er2"], [5, 1, [["而", "ér"], ["却", "què"], ["且", "qiě"], ["从", "cóng"]], "Bǐsài yīn dàyǔ ＿＿ qǔxiāo."]],
+["为…而…", "wèi…ér…", "〜のために…する（目的）", "他为实现梦想而努力。", "Tā wèi shíxiàn mèngxiǎng ér nǔlì.", "彼は夢をかなえるため努力する。", "为は目的、因なら原因", ["wei4", "er2"], [6, 1, [["而", "ér"], ["却", "què"], ["且", "qiě"], ["从", "cóng"]], "Tā wèi shíxiàn mèngxiǎng ＿＿ nǔlì."]],
+["不是…而是…", "búshì…érshì…", "AではなくB", "我不是老师，而是学生。", "Wǒ búshì lǎoshī, érshì xuésheng.", "私は先生ではなく、学生だ。", "正しいのはB。就是に変わると「どちらか」", ["bu2", "shi4", "er2", "shi4"], [6, 2, [["而是", "érshì"], ["就是", "jiùshì"], ["还是", "háishi"], ["但是", "dànshì"]], "Wǒ búshì lǎoshī, ＿＿ xuésheng."]],
+["不是…就是…", "búshì…jiùshì…", "AかBのどちらか", "我记不清，不是周一，就是周二。", "Wǒ jì bù qīng, búshì zhōuyī, jiùshì zhōu'èr.", "覚えていないが、月曜か火曜だ。", "2つに1つ。而是なら「AではなくB」", ["bu2", "shi4", "jiu4", "shi4"], [10, 2, [["就是", "jiùshì"], ["而是", "érshì"], ["但是", "dànshì"], ["只是", "zhǐshì"]], "Wǒ jì bù qīng, búshì zhōuyī, ＿＿ zhōu'èr."]],
+["要么…要么…", "yàome…yàome…", "Aするか、Bするか", "要么今天去，要么明天去。", "Yàome jīntiān qù, yàome míngtiān qù.", "今日行くか、明日行くか。", "どちらか1つを選べという気持ち。6級の語", ["yao4", "me5", "yao4", "me5"], [6, 2, [["要么", "yàome"], ["只要", "zhǐyào"], ["尽管", "jǐnguǎn"], ["甚至", "shènzhì"]], "Yàome jīntiān qù, ＿＿ míngtiān qù."]],
+["宁可…也不…", "nìngkě…yě bù…", "Aしてでも、Bはしない", "我宁可走路，也不坐他的车。", "Wǒ nìngkě zǒulù, yě bú zuò tā de chē.", "歩いてでも、彼の車には乗らない。", "宁＝「寧ろ」。選ぶのはA、Bは捨てる", ["ning4", "ke3", "ye3", "bu4"], [1, 2, [["宁可", "nìngkě"], ["不管", "bùguǎn"], ["与其", "yǔqí"], ["要不是", "yàobúshì"]], "Wǒ ＿＿ zǒulù, yě bú zuò tā de chē."]],
+["宁可…也要…", "nìngkě…yě yào…", "Aしてでも、Bする", "他宁可不睡，也要看完。", "Tā nìngkě bú shuì, yě yào kàn wán.", "寝なくても、見終わるつもりだ。", "也要のあとは「やりとげたいこと」", ["ning4", "ke3", "ye3", "yao4"], [1, 2, [["宁可", "nìngkě"], ["不但", "búdàn"], ["既然", "jìrán"], ["与其", "yǔqí"]], "Tā ＿＿ bú shuì, yě yào kàn wán."]],
+["与其…不如…", "yǔqí…bùrú…", "AするよりBの方がいい", "与其等他，不如自己做。", "Yǔqí děng tā, bùrú zìjǐ zuò.", "彼を待つより、自分でやる方がいい。", "「其の〜よりは…に如かず」。選ぶのはB", ["yu3", "qi2", "bu4", "ru2"], [0, 2, [["与其", "yǔqí"], ["宁可", "nìngkě"], ["其实", "qíshí"], ["即使", "jíshǐ"]], "＿＿ děng tā, bùrú zìjǐ zuò."]],
+["不如", "bùrú", "〜に及ばない、〜した方がいい", "我的汉语不如他。", "Wǒ de Hànyǔ bùrú tā.", "私の中国語は彼に及ばない。", "「如かず」。A不如Bは、Bが上", ["bu4", "ru2"], [4, 2, [["不如", "bùrú"], ["不但", "búdàn"], ["与其", "yǔqí"], ["其实", "qíshí"]], "Wǒ de Hànyǔ ＿＿ tā."]],
+["或者", "huòzhě", "または（ふつうの文）", "明天或者后天都可以。", "Míngtiān huòzhě hòutiān dōu kěyǐ.", "明日でもあさってでもいい。", "ふつうの文の「または」", ["huo4", "zhe3"], [2, 2, [["或者", "huòzhě"], ["否则", "fǒuzé"], ["不如", "bùrú"], ["而且", "érqiě"]], "Míngtiān ＿＿ hòutiān dōu kěyǐ."]],
+["还是", "háishi", "それとも（質問の文）", "你喝茶还是喝咖啡？", "Nǐ hē chá háishi hē kāfēi?", "お茶を飲む？それともコーヒー？", "質問で選ばせる。ふつうの文は或者", ["hai2", "shi5"], [3, 2, [["还是", "háishi"], ["或者", "huòzhě"], ["而是", "érshì"], ["不如", "bùrú"]], "Nǐ hē chá ＿＿ hē kāfēi?"]],
+["否则", "fǒuzé", "さもないと", "快走吧，否则会迟到的。", "Kuài zǒu ba, fǒuzé huì chídào de.", "急ごう、さもないと遅れる。", "「否らずんば則ち」。前に命令や条件が来る", ["fou3", "ze2"], [4, 2, [["否则", "fǒuzé"], ["要不是", "yàobúshì"], ["因此", "yīncǐ"], ["即使", "jíshǐ"]], "Kuài zǒu ba, ＿＿ huì chídào de."]],
+["不然", "bùrán", "そうでないと（話し言葉）", "多穿点，不然会感冒。", "Duō chuān diǎn, bùrán huì gǎnmào.", "厚着して、でないと風邪をひく。", "然＝そう。「然らずんば」。否则と同じ", ["bu4", "ran2"], [4, 2, [["不然", "bùrán"], ["要不是", "yàobúshì"], ["所以", "suǒyǐ"], ["而且", "érqiě"]], "Duō chuān diǎn, ＿＿ huì gǎnmào."]],
+["要不然", "yàobùrán", "でないと（話し言葉）", "快睡吧，要不然明天起不来。", "Kuài shuì ba, yàobùrán míngtiān qǐ bù lái.", "早く寝なさい、明日起きられないよ。", "不然・否则と同じ。いちばん話し言葉", ["yao4", "bu4", "ran2"], [4, 3, [["要不然", "yàobùrán"], ["要不是", "yàobúshì"], ["从而", "cóng'ér"], ["因此", "yīncǐ"]], "Kuài shuì ba, ＿＿ míngtiān qǐ bù lái."]],
+["要不", "yàobù", "でないと／何なら〜しよう", "要不我们明天再去？", "Yàobù wǒmen míngtiān zài qù?", "何なら明日行くことにしようか。", "否则の意味のほか、軽い提案にも使う", ["yao4", "bu4"], [0, 2, [["要不", "yàobù"], ["要不是", "yàobúshì"], ["不但", "búdàn"], ["只有", "zhǐyǒu"]], "＿＿ wǒmen míngtiān zài qù?"]],
+["要不是", "yàobúshì", "もし〜でなかったら", "要不是你帮忙，我就完了。", "Yàobúshì nǐ bāngmáng, wǒ jiù wán le.", "手伝いがなければ、だめだった。", "実際は助かった。否则は文の後半に置く", ["yao4", "bu2", "shi4"], [0, 3, [["要不是", "yàobúshì"], ["否则", "fǒuzé"], ["即使", "jíshǐ"], ["而且", "érqiě"]], "＿＿ nǐ bāngmáng, wǒ jiù wán le."]],
+["除非…否则…", "chúfēi…fǒuzé…", "〜しない限り、…だ", "除非下雨，否则我们都去。", "Chúfēi xiàyǔ, fǒuzé wǒmen dōu qù.", "雨が降らない限り、みんなで行く。", "除非＝ただ1つの例外", ["chu2", "fei1", "fou3", "ze2"], [0, 2, [["除非", "chúfēi"], ["只要", "zhǐyào"], ["即使", "jíshǐ"], ["因为", "yīnwèi"]], "＿＿ xiàyǔ, fǒuzé wǒmen dōu qù."]],
+["便", "biàn", "すぐに、それで（書き言葉）", "他说完便走了。", "Tā shuō wán biàn zǒu le.", "彼は言い終わるとすぐ去った。", "「便ち」。就と同じ。才は「やっと」で逆", ["bian4"], [3, 1, [["便", "biàn"], ["才", "cái"], ["而", "ér"], ["且", "qiě"]], "Tā shuō wán ＿＿ zǒu le."]],
+["就", "jiù", "すぐに、もう", "他六点就起床了。", "Tā liù diǎn jiù qǐchuáng le.", "彼は6時にはもう起きた。", "早いという気持ち。遅いなら才", ["jiu4"], [3, 1, [["就", "jiù"], ["才", "cái"], ["而", "ér"], ["且", "qiě"]], "Tā liù diǎn ＿＿ qǐchuáng le."]],
+["才", "cái", "やっと、ようやく", "我等了很久，他才来。", "Wǒ děng le hěn jiǔ, tā cái lái.", "長く待って、彼はやっと来た。", "遅いという気持ち。文末に了をつけない", ["cai2"], [7, 1, [["才", "cái"], ["就", "jiù"], ["便", "biàn"], ["而", "ér"]], "Wǒ děng le hěn jiǔ, tā ＿＿ lái."]],
+["一…就…", "yī…jiù…", "〜するとすぐ…", "他一到家就睡觉。", "Tā yí dàojiā jiù shuìjiào.", "彼は家に着くとすぐ寝る。", "2つの動作の間があかない", ["yi1", "jiu4"], [4, 1, [["就", "jiù"], ["才", "cái"], ["而", "ér"], ["却", "què"]], "Tā yí dàojiā ＿＿ shuìjiào."]],
+["刚…就…", "gāng…jiù…", "〜したばかりなのに、もう…", "我刚坐下，电话就响了。", "Wǒ gāng zuòxià, diànhuà jiù xiǎng le.", "座ったとたん、電話が鳴った。", "刚＝〜したばかり", ["gang1", "jiu4"], [7, 1, [["就", "jiù"], ["才", "cái"], ["而", "ér"], ["并", "bìng"]], "Wǒ gāng zuòxià, diànhuà ＿＿ xiǎng le."]],
+["只要…就…", "zhǐyào…jiù…", "〜しさえすれば…", "只要努力，就能学好。", "Zhǐyào nǔlì, jiù néng xuéhǎo.", "努力さえすれば、身につく。", "これだけで足りる。うしろは就", ["zhi3", "yao4", "jiu4"], [0, 2, [["只要", "zhǐyào"], ["只有", "zhǐyǒu"], ["不管", "bùguǎn"], ["即使", "jíshǐ"]], "＿＿ nǔlì, jiù néng xuéhǎo."]],
+["只有…才…", "zhǐyǒu…cái…", "〜して初めて…", "只有努力，才能成功。", "Zhǐyǒu nǔlì, cái néng chénggōng.", "努力して初めて成功できる。", "これがないとだめ。うしろは才", ["zhi3", "you3", "cai2"], [0, 2, [["只有", "zhǐyǒu"], ["只要", "zhǐyào"], ["不管", "bùguǎn"], ["即使", "jíshǐ"]], "＿＿ nǔlì, cái néng chénggōng."]],
+["只", "zhǐ", "〜だけ、ただ〜", "我只有一个弟弟。", "Wǒ zhǐ yǒu yí gè dìdi.", "私には弟が1人いるだけだ。", "数や範囲が少ない。条件を言うのは只要", ["zhi3"], [1, 1, [["只", "zhǐ"], ["只要", "zhǐyào"], ["只好", "zhǐhǎo"], ["而且", "érqiě"]], "Wǒ ＿＿ yǒu yí gè dìdi."]],
+["只好", "zhǐhǎo", "〜するしかない", "没有车，我们只好走路。", "Méiyǒu chē, wǒmen zhǐhǎo zǒulù.", "車がないので歩くしかない。", "好は「よい」ではない。しかたなく", ["zhi3", "hao3"], [6, 2, [["只好", "zhǐhǎo"], ["只要", "zhǐyào"], ["幸亏", "xìngkuī"], ["要不是", "yàobúshì"]], "Méiyǒu chē, wǒmen ＿＿ zǒulù."]],
+["只是", "zhǐshì", "ただ〜なだけ、ただし", "我很想去，只是没有时间。", "Wǒ hěn xiǎng qù, zhǐshì méiyǒu shíjiān.", "行きたいが、ただ時間がない。", "軽い逆接。不过よりさらに軽い", ["zhi3", "shi4"], [5, 2, [["只是", "zhǐshì"], ["只要", "zhǐyào"], ["只有", "zhǐyǒu"], ["只好", "zhǐhǎo"]], "Wǒ hěn xiǎng qù, ＿＿ méiyǒu shíjiān."]],
+["只不过", "zhǐbúguò", "ただ〜にすぎない", "这只不过是个小问题。", "Zhè zhǐbúguò shì gè xiǎo wèntí.", "これは小さな問題にすぎない。", "只がつくと「〜にすぎない」に変わる", ["zhi3", "bu2", "guo4"], [1, 3, [["只不过", "zhǐbúguò"], ["只要", "zhǐyào"], ["只有", "zhǐyǒu"], ["只好", "zhǐhǎo"]], "Zhè ＿＿ shì gè xiǎo wèntí."]],
+["不过", "búguò", "でも、ただし", "这件衣服好看，不过太贵了。", "Zhè jiàn yīfu hǎokàn, búguò tài guì le.", "この服はきれいだが、高すぎる。", "「過ぎない」より「でも」が多い", ["bu2", "guo4"], [7, 2, [["不过", "búguò"], ["幸亏", "xìngkuī"], ["因此", "yīncǐ"], ["从而", "cóng'ér"]], "Zhè jiàn yīfu hǎokàn, ＿＿ tài guì le."]],
+["幸亏", "xìngkuī", "幸い、〜のおかげで", "幸亏你提醒，我才没忘。", "Xìngkuī nǐ tíxǐng, wǒ cái méi wàng.", "君の注意のおかげで忘れずにすんだ。", "悪い結果をまぬがれたとき。逆接ではない", ["xing4", "kui1"], [0, 2, [["幸亏", "xìngkuī"], ["不过", "búguò"], ["否则", "fǒuzé"], ["尽管", "jǐnguǎn"]], "＿＿ nǐ tíxǐng, wǒ cái méi wàng."]],
+["但是", "dànshì", "しかし", "他很累，但是很高兴。", "Tā hěn lèi, dànshì hěn gāoxìng.", "彼は疲れているが、うれしそうだ。", "いちばんふつうの「しかし」", ["dan4", "shi4"], [4, 2, [["但是", "dànshì"], ["所以", "suǒyǐ"], ["只要", "zhǐyào"], ["否则", "fǒuzé"]], "Tā hěn lèi, ＿＿ hěn gāoxìng."]],
+["可是", "kěshì", "でも、しかし（話し言葉）", "我说了，可是他不听。", "Wǒ shuō le, kěshì tā bù tīng.", "言ったのに、彼は聞かない。", "但是と同じ。「〜すべき」の可ではない", ["ke3", "shi4"], [4, 2, [["可是", "kěshì"], ["所以", "suǒyǐ"], ["从而", "cóng'ér"], ["否则", "fǒuzé"]], "Wǒ shuō le, ＿＿ tā bù tīng."]],
+["却", "què", "〜なのに、かえって", "大家都笑了，他却哭了。", "Dàjiā dōu xiào le, tā què kū le.", "みんな笑ったのに、彼は泣いた。", "「却って」。必ず主語のうしろ", ["que4"], [7, 1, [["却", "què"], ["但是", "dànshì"], ["不过", "búguò"], ["而且", "érqiě"]], "Dàjiā dōu xiào le, tā ＿＿ kū le."]],
+["虽然…但是…", "suīrán…dànshì…", "〜だけれども…", "虽然很贵，但是质量很好。", "Suīrán hěn guì, dànshì zhìliàng hěn hǎo.", "高いけれど、質はとてもいい。", "虽＝「雖も」。事実を認めてから逆を言う", ["sui1", "ran2", "dan4", "shi4"], [0, 2, [["虽然", "suīrán"], ["即使", "jíshǐ"], ["既然", "jìrán"], ["不管", "bùguǎn"]], "＿＿ hěn guì, dànshì zhìliàng hěn hǎo."]],
+["尽管…还是…", "jǐnguǎn…háishi…", "〜だけれども、やはり…", "尽管很累，他还是来了。", "Jǐnguǎn hěn lèi, tā háishi lái le.", "疲れていても、彼はやはり来た。", "虽然と同じ仲間。不管とは別", ["jin3", "guan3", "hai2", "shi5"], [0, 2, [["尽管", "jǐnguǎn"], ["不管", "bùguǎn"], ["既然", "jìrán"], ["只要", "zhǐyào"]], "＿＿ hěn lèi, tā háishi lái le."]],
+["为的是", "wèideshì", "（それは）〜のためだ", "他努力工作，为的是孩子。", "Tā nǔlì gōngzuò, wèideshì háizi.", "懸命に働くのは子どものためだ。", "文の後半で目的を言う。作为は「〜として」", ["wei4", "de5", "shi4"], [6, 3, [["为的是", "wèideshì"], ["作为", "zuòwéi"], ["因此", "yīncǐ"], ["善于", "shànyú"]], "Tā nǔlì gōngzuò, ＿＿ háizi."]],
+["作为", "zuòwéi", "〜として", "作为学生，应该努力学习。", "Zuòwéi xuésheng, yīnggāi nǔlì xuéxí.", "学生として、しっかり学ぶべきだ。", "うしろに身分や立場。目的ではない", ["zuo4", "wei2"], [0, 2, [["作为", "zuòwéi"], ["为的是", "wèideshì"], ["除了", "chúle"], ["善于", "shànyú"]], "＿＿ xuésheng, yīnggāi nǔlì xuéxí."]],
+["为了", "wèile", "〜のために", "为了健康，他每天跑步。", "Wèile jiànkāng, tā měitiān pǎobù.", "健康のため、彼は毎日走る。", "目的を先に言う。原因は因为", ["wei4", "le5"], [0, 2, [["为了", "wèile"], ["作为", "zuòwéi"], ["因此", "yīncǐ"], ["以便", "yǐbiàn"]], "＿＿ jiànkāng, tā měitiān pǎobù."]],
+["好", "hǎo", "〜できるように", "告诉我地址，我好去找你。", "Gàosu wǒ dìzhǐ, wǒ hǎo qù zhǎo nǐ.", "住所を教えて、訪ねて行けるように。", "文の後半で動詞の前。「よい」ではない", ["hao3"], [7, 1, [["好", "hǎo"], ["为", "wèi"], ["却", "què"], ["善于", "shànyú"]], "Gàosu wǒ dìzhǐ, wǒ ＿＿ qù zhǎo nǐ."]],
+["善于", "shànyú", "〜するのがうまい", "他很善于学习。", "Tā hěn shànyú xuéxí.", "彼は学ぶのがとてもうまい。", "善＝上手。能力を言う。目的ではない", ["shan4", "yu2"], [2, 2, [["善于", "shànyú"], ["作为", "zuòwéi"], ["为了", "wèile"], ["以便", "yǐbiàn"]], "Tā hěn ＿＿ xuéxí."]],
+["以便", "yǐbiàn", "〜しやすいように", "请留下电话，以便联系。", "Qǐng liúxià diànhuà, yǐbiàn liánxì.", "連絡できるよう、電話番号を残して。", "好の書き言葉。6級の語", ["yi3", "bian4"], [6, 2, [["以便", "yǐbiàn"], ["以免", "yǐmiǎn"], ["否则", "fǒuzé"], ["作为", "zuòwéi"]], "Qǐng liúxià diànhuà, ＿＿ liánxì."]],
+["以免", "yǐmiǎn", "〜しないように", "小声点，以免影响别人。", "Xiǎoshēng diǎn, yǐmiǎn yǐngxiǎng biérén.", "人のじゃまにならないよう小声で。", "免＝まぬがれる。以便と反対。6級の語", ["yi3", "mian3"], [4, 2, [["以免", "yǐmiǎn"], ["以便", "yǐbiàn"], ["为了", "wèile"], ["从而", "cóng'ér"]], "Xiǎoshēng diǎn, ＿＿ yǐngxiǎng biérén."]],
+["免得", "miǎnde", "〜しないように（話し言葉）", "早点走，免得迟到。", "Zǎo diǎn zǒu, miǎnde chídào.", "遅れないように早めに出よう。", "以免の話し言葉。うしろに困ることが来る", ["mian3", "de5"], [4, 2, [["免得", "miǎnde"], ["以便", "yǐbiàn"], ["为了", "wèile"], ["从而", "cóng'ér"]], "Zǎo diǎn zǒu, ＿＿ chídào."]],
+["省得", "shěngde", "〜しなくて済むように", "你带点吃的去，省得再买。", "Nǐ dài diǎn chī de qù, shěngde zài mǎi.", "買わずに済むよう食べ物を持って行って。", "省＝はぶく。手間を省くとき", ["sheng3", "de5"], [7, 2, [["省得", "shěngde"], ["以便", "yǐbiàn"], ["只要", "zhǐyào"], ["因此", "yīncǐ"]], "Nǐ dài diǎn chī de qù, ＿＿ zài mǎi."]],
+["所", "suǒ", "〜するところの（もの・こと）", "这就是我所知道的。", "Zhè jiù shì wǒ suǒ zhīdào de.", "これが私の知っていることだ。", "所＋動詞＋的。漢文の「所」と同じ", ["suo3"], [4, 1, [["所", "suǒ"], ["被", "bèi"], ["为", "wèi"], ["得", "de"]], "Zhè jiù shì wǒ ＿＿ zhīdào de."]],
+["被…所…", "bèi…suǒ…", "〜に…される（書き言葉）", "大家都被他所感动。", "Dàjiā dōu bèi tā suǒ gǎndòng.", "みな彼に感動させられた。", "「〜の…する所と為る」と同じ受身", ["bei4", "suo3"], [5, 1, [["所", "suǒ"], ["把", "bǎ"], ["为", "wèi"], ["得", "de"]], "Dàjiā dōu bèi tā ＿＿ gǎndòng."]],
+["有所", "yǒusuǒ", "いくらか〜する", "他的成绩有所提高。", "Tā de chéngjì yǒusuǒ tígāo.", "彼の成績はいくらか上がった。", "うしろは2字の動詞：提高、改变、减少", ["you3", "suo3"], [4, 2, [["有所", "yǒusuǒ"], ["所以", "suǒyǐ"], ["所有", "suǒyǒu"], ["因为", "yīnwèi"]], "Tā de chéngjì ＿＿ tígāo."]],
+["因为…所以…", "yīnwèi…suǒyǐ…", "〜なので、だから…", "因为下雨，所以没去。", "Yīnwèi xiàyǔ, suǒyǐ méi qù.", "雨だったので行かなかった。", "所以＝「所以」。うしろに結果", ["yin1", "wei4", "suo3", "yi3"], [5, 2, [["所以", "suǒyǐ"], ["但是", "dànshì"], ["而且", "érqiě"], ["否则", "fǒuzé"]], "Yīnwèi xiàyǔ, ＿＿ méi qù."]],
+["之所以…是因为…", "zhīsuǒyǐ…shì yīnwèi…", "…なのは、〜だからだ", "他之所以成功，是因为努力。", "Tā zhīsuǒyǐ chénggōng, shì yīnwèi nǔlì.", "彼の成功は努力したからだ。", "結果を先に言う。因为…所以…の逆の順", ["zhi1", "suo3", "yi3", "shi4", "yin1", "wei4"], [1, 3, [["之所以", "zhīsuǒyǐ"], ["因为", "yīnwèi"], ["由于", "yóuyú"], ["既然", "jìrán"]], "Tā ＿＿ chénggōng, shì yīnwèi nǔlì."]],
+["由于…因此…", "yóuyú…yīncǐ…", "〜なので、そのため…", "由于下雪，因此学校停课了。", "Yóuyú xiàxuě, yīncǐ xuéxiào tíngkè le.", "雪が降ったので、学校は休講だ。", "由于は原因の前、因此は結果の前。硬い言い方", ["you2", "yu2", "yin1", "ci3"], [0, 2, [["由于", "yóuyú"], ["虽然", "suīrán"], ["即使", "jíshǐ"], ["为了", "wèile"]], "＿＿ xiàxuě, yīncǐ xuéxiào tíngkè le."]],
+["因此", "yīncǐ", "そのため、だから", "他很认真，因此进步很快。", "Tā hěn rènzhēn, yīncǐ jìnbù hěn kuài.", "真面目なので、進歩が速い。", "「此に因りて」。結果の前に置く", ["yin1", "ci3"], [5, 2, [["因此", "yīncǐ"], ["由于", "yóuyú"], ["但是", "dànshì"], ["否则", "fǒuzé"]], "Tā hěn rènzhēn, ＿＿ jìnbù hěn kuài."]],
+["于是", "yúshì", "そこで、それで", "没人在家，于是我回来了。", "Méi rén zàijiā, yúshì wǒ huílái le.", "留守だったので、そこで帰った。", "「是に於いて」。次に起きたことを言う", ["yu2", "shi4"], [5, 2, [["于是", "yúshì"], ["由于", "yóuyú"], ["否则", "fǒuzé"], ["即使", "jíshǐ"]], "Méi rén zàijiā, ＿＿ wǒ huílái le."]],
+["由此", "yóucǐ", "これによって、ここから", "由此可见，他说得对。", "Yóucǐ kějiàn, tā shuō de duì.", "ここから、彼が正しいとわかる。", "「此に由りて」。由此可见の形が多い", ["you2", "ci3"], [0, 2, [["由此", "yóucǐ"], ["由于", "yóuyú"], ["从而", "cóng'ér"], ["于是", "yúshì"]], "＿＿ kějiàn, tā shuō de duì."]],
+["可见", "kějiàn", "〜だとわかる", "他没来，可见他很忙。", "Tā méi lái, kějiàn tā hěn máng.", "来ないのだから、忙しいとわかる。", "「見る可し」。証拠→判断", ["ke3", "jian4"], [4, 2, [["可见", "kějiàn"], ["否则", "fǒuzé"], ["为了", "wèile"], ["不如", "bùrú"]], "Tā méi lái, ＿＿ tā hěn máng."]],
+["既然…就…", "jìrán…jiù…", "〜したからには…", "既然来了，就多坐一会儿。", "Jìrán lái le, jiù duō zuò yíhuìr.", "来たからには、ゆっくりして。", "既＝「既に」。もう決まったこと。即使と別", ["ji4", "ran2", "jiu4"], [0, 2, [["既然", "jìrán"], ["即使", "jíshǐ"], ["虽然", "suīrán"], ["不管", "bùguǎn"]], "＿＿ lái le, jiù duō zuò yíhuìr."]],
+["即使…也…", "jíshǐ…yě…", "たとえ〜でも…", "即使下雨，我也要去。", "Jíshǐ xiàyǔ, wǒ yě yào qù.", "たとえ雨でも、私は行く。", "即はjí、既はjì。「もし」の話。既然は事実", ["ji2", "shi3", "ye3"], [0, 2, [["即使", "jíshǐ"], ["既然", "jìrán"], ["因为", "yīnwèi"], ["不但", "búdàn"]], "＿＿ xiàyǔ, wǒ yě yào qù."]],
+["哪怕…也…", "nǎpà…yě…", "たとえ〜でも…（話し言葉）", "哪怕再忙，他也要运动。", "Nǎpà zài máng, tā yě yào yùndòng.", "どんなに忙しくても運動する。", "怕は「恐れる」ではない。極端な例を出す", ["na3", "pa4", "ye3"], [0, 2, [["哪怕", "nǎpà"], ["只要", "zhǐyào"], ["既然", "jìrán"], ["由于", "yóuyú"]], "＿＿ zài máng, tā yě yào yùndòng."]],
+["就算…也…", "jiùsuàn…yě…", "たとえ〜でも…（話し言葉）", "就算你不说，我也知道。", "Jiùsuàn nǐ bù shuō, wǒ yě zhīdào.", "君が言わなくても、わかっている。", "算は「計算」ではない。即使の話し言葉", ["jiu4", "suan4", "ye3"], [0, 2, [["就算", "jiùsuàn"], ["既然", "jìrán"], ["只有", "zhǐyǒu"], ["要不是", "yàobúshì"]], "＿＿ nǐ bù shuō, wǒ yě zhīdào."]],
+["就是…也…", "jiùshì…yě…", "たとえ〜でも…", "就是老师，也可能会错。", "Jiùshì lǎoshī, yě kěnéng huì cuò.", "先生でも、まちがえることはある。", "也があれば「たとえ」。「〜だ」ではない", ["jiu4", "shi4", "ye3"], [0, 2, [["就是", "jiùshì"], ["只有", "zhǐyǒu"], ["由于", "yóuyú"], ["要不是", "yàobúshì"]], "＿＿ lǎoshī, yě kěnéng huì cuò."]],
+["不管…都…", "bùguǎn…dōu…", "〜に関係なく、すべて…", "不管谁来，我都欢迎。", "Bùguǎn shéi lái, wǒ dōu huānyíng.", "誰が来ても歓迎する。", "管＝かまう。尽管は「〜だけれども」", ["bu4", "guan3", "dou1"], [0, 2, [["不管", "bùguǎn"], ["尽管", "jǐnguǎn"], ["虽然", "suīrán"], ["既然", "jìrán"]], "＿＿ shéi lái, wǒ dōu huānyíng."]],
+["无论…都…", "wúlùn…dōu…", "〜にかかわらず、いつも…", "无论多忙，他都锻炼。", "Wúlùn duō máng, tā dōu duànliàn.", "どんなに忙しくても、体を鍛える。", "「論ずる無く」。不管より硬い", ["wu2", "lun4", "dou1"], [0, 2, [["无论", "wúlùn"], ["尽管", "jǐnguǎn"], ["虽然", "suīrán"], ["因为", "yīnwèi"]], "＿＿ duō máng, tā dōu duànliàn."]],
+["不论…都…", "búlùn…dōu…", "〜にかかわらず、すべて…", "不论大小，都是一个价。", "Búlùn dàxiǎo, dōu shì yí gè jià.", "大小にかかわらず同じ値段だ。", "「論ぜず」。无论と同じ", ["bu2", "lun4", "dou1"], [0, 2, [["不论", "búlùn"], ["尽管", "jǐnguǎn"], ["既然", "jìrán"], ["由于", "yóuyú"]], "＿＿ dàxiǎo, dōu shì yí gè jià."]],
+["凡是…都…", "fánshì…dōu…", "〜はすべて…", "凡是学生，都能参加。", "Fánshì xuésheng, dōu néng cānjiā.", "学生なら誰でも参加できる。", "凡＝「凡そ」。例外なし。6級の語", ["fan2", "shi4", "dou1"], [0, 2, [["凡是", "fánshì"], ["尽管", "jǐnguǎn"], ["除非", "chúfēi"], ["虽然", "suīrán"]], "＿＿ xuésheng, dōu néng cānjiā."]],
+["如果…就…", "rúguǒ…jiù…", "もし〜なら…", "如果有空，我就去看你。", "Rúguǒ yǒu kòng, wǒ jiù qù kàn nǐ.", "時間があれば会いに行く。", "果は「結果」ではない。いちばんふつう", ["ru2", "guo3", "jiu4"], [0, 2, [["如果", "rúguǒ"], ["即使", "jíshǐ"], ["不管", "bùguǎn"], ["虽然", "suīrán"]], "＿＿ yǒu kòng, wǒ jiù qù kàn nǐ."]],
+["要是…就…", "yàoshi…jiù…", "もし〜なら…（話し言葉）", "要是累了，就休息吧。", "Yàoshi lèi le, jiù xiūxi ba.", "疲れたら休みなさい。", "要は「必要」ではない。要不是と区別", ["yao4", "shi5", "jiu4"], [0, 2, [["要是", "yàoshi"], ["要不是", "yàobúshì"], ["虽然", "suīrán"], ["不管", "bùguǎn"]], "＿＿ lèi le, jiù xiūxi ba."]],
+["假如", "jiǎrú", "もし、仮に", "假如我是你，我不会去。", "Jiǎrú wǒ shì nǐ, wǒ bú huì qù.", "もし私が君なら、行かない。", "「仮に〜の如し」。実際と違う話に多い", ["jia3", "ru2"], [0, 2, [["假如", "jiǎrú"], ["既然", "jìrán"], ["因为", "yīnwèi"], ["不管", "bùguǎn"]], "＿＿ wǒ shì nǐ, wǒ bú huì qù."]],
+["如", "rú", "もし（書き言葉）", "如有问题，请给我打电话。", "Rú yǒu wèntí, qǐng gěi wǒ dǎ diànhuà.", "問題があれば、お電話ください。", "「如し」。お知らせの文に多い", ["ru2"], [0, 1, [["如", "rú"], ["便", "biàn"], ["却", "què"], ["才", "cái"]], "＿＿ yǒu wèntí, qǐng gěi wǒ dǎ diànhuà."]],
+["万一", "wànyī", "万が一", "万一下雨，怎么办？", "Wànyī xiàyǔ, zěnme bàn?", "万が一雨が降ったらどうする？", "起きてほしくないことに使う", ["wan4", "yi1"], [0, 2, [["万一", "wànyī"], ["除非", "chúfēi"], ["不管", "bùguǎn"], ["只有", "zhǐyǒu"]], "＿＿ xiàyǔ, zěnme bàn?"]],
+["一旦", "yídàn", "いったん〜すると", "一旦决定，就不能改变。", "Yídàn juédìng, jiù bù néng gǎibiàn.", "いったん決めたら、変えられない。", "「少しの間」ではない。うしろは就が多い", ["yi2", "dan4"], [0, 2, [["一旦", "yídàn"], ["即使", "jíshǐ"], ["不管", "bùguǎn"], ["虽然", "suīrán"]], "＿＿ juédìng, jiù bù néng gǎibiàn."]],
+["不但…而且…", "búdàn…érqiě…", "〜だけでなく、そのうえ…", "他不但会说，而且会写字。", "Tā búdàn huì shuō, érqiě huì xiězì.", "話せるだけでなく、書ける。", "但は「しかし」ではなく「ただ」", ["bu2", "dan4", "er2", "qie3"], [1, 2, [["不但", "búdàn"], ["虽然", "suīrán"], ["不是", "búshì"], ["即使", "jíshǐ"]], "Tā ＿＿ huì shuō, érqiě huì xiězì."]],
+["不仅…也…", "bùjǐn…yě…", "〜だけでなく、…も", "不仅我喜欢，他也喜欢。", "Bùjǐn wǒ xǐhuan, tā yě xǐhuan.", "私だけでなく、彼も好きだ。", "不光も同じ。人が2人なら不仅を先頭に", ["bu4", "jin3", "ye3"], [0, 2, [["不仅", "bùjǐn"], ["只有", "zhǐyǒu"], ["与其", "yǔqí"], ["除非", "chúfēi"]], "＿＿ wǒ xǐhuan, tā yě xǐhuan."]],
+["不但不…反而…", "búdàn bù…fǎn'ér…", "〜しないどころか、逆に…", "他不但不生气，反而很高兴。", "Tā búdàn bù shēngqì, fǎn'ér hěn gāoxìng.", "怒るどころか、逆に喜んでいる。", "而且なら「足す」、反而なら「逆」", ["bu2", "dan4", "bu4", "fan3", "er2"], [7, 2, [["反而", "fǎn'ér"], ["从而", "cóng'ér"], ["否则", "fǒuzé"], ["因此", "yīncǐ"]], "Tā búdàn bù shēngqì, ＿＿ hěn gāoxìng."]],
+["甚至", "shènzhì", "〜さえ、それどころか", "他忙得甚至没时间吃饭。", "Tā máng de shènzhì méi shíjiān chīfàn.", "食事の時間さえないほど忙しい。", "いちばん極端な例を出す", ["shen4", "zhi4"], [3, 2, [["甚至", "shènzhì"], ["何况", "hékuàng"], ["否则", "fǒuzé"], ["而且", "érqiě"]], "Tā máng de ＿＿ méi shíjiān chīfàn."]],
+["连…都…", "lián…dōu…", "〜さえも…", "这个字连老师都不认识。", "Zhège zì lián lǎoshī dōu bú rènshi.", "この字は先生さえ知らない。", "连は「連れる」ではない。都は也でもよい", ["lian2", "dou1"], [3, 1, [["连", "lián"], ["把", "bǎ"], ["从", "cóng"], ["对", "duì"]], "Zhège zì ＿＿ lǎoshī dōu bú rènshi."]],
+["何况", "hékuàng", "まして〜はなおさら", "大人都累了，何况孩子。", "Dàrén dōu lèi le, hékuàng háizi.", "大人も疲れた、まして子どもは。", "况＝「況んや」。漢文と同じ", ["he2", "kuang4"], [6, 2, [["何况", "hékuàng"], ["否则", "fǒuzé"], ["而是", "érshì"], ["因此", "yīncǐ"]], "Dàrén dōu lèi le, ＿＿ háizi."]],
+["并且", "bìngqiě", "そして、そのうえ", "他同意了，并且马上做了。", "Tā tóngyì le, bìngqiě mǎshàng zuò le.", "賛成し、そのうえすぐにやった。", "而且に近い。「しかし」にはならない", ["bing4", "qie3"], [5, 2, [["并且", "bìngqiě"], ["否则", "fǒuzé"], ["即使", "jíshǐ"], ["由于", "yóuyú"]], "Tā tóngyì le, ＿＿ mǎshàng zuò le."]],
+["再说", "zàishuō", "それに、そのうえ", "太晚了，再说我也累了。", "Tài wǎn le, zàishuō wǒ yě lèi le.", "もう遅いし、それに私も疲れた。", "理由を足す。「あとで話す」の意味もある", ["zai4", "shuo1"], [4, 2, [["再说", "zàishuō"], ["否则", "fǒuzé"], ["从而", "cóng'ér"], ["以免", "yǐmiǎn"]], "Tài wǎn le, ＿＿ wǒ yě lèi le."]],
+["除了…还…", "chúle…hái…", "〜のほかに、…も", "除了汉语，他还会英语。", "Chúle Hànyǔ, tā hái huì Yīngyǔ.", "中国語のほかに英語もできる。", "还・也なら「加えて」、都なら「以外は全部」", ["chu2", "le5", "hai2"], [0, 2, [["除了", "chúle"], ["不但", "búdàn"], ["只有", "zhǐyǒu"], ["即使", "jíshǐ"]], "＿＿ Hànyǔ, tā hái huì Yīngyǔ."]],
+["此外", "cǐwài", "このほか", "此外，还有一个问题。", "Cǐwài, hái yǒu yí gè wèntí.", "このほか、もう1つ問題がある。", "「此の外」。文の頭に置く書き言葉", ["ci3", "wai4"], [0, 2, [["此外", "cǐwài"], ["否则", "fǒuzé"], ["从而", "cóng'ér"], ["以便", "yǐbiàn"]], "＿＿, hái yǒu yí gè wèntí."]],
+["另外", "lìngwài", "ほかに、それとは別に", "另外，我还想买本书。", "Lìngwài, wǒ hái xiǎng mǎi běn shū.", "それと、本も1冊買いたい。", "別の話を足す。「別の」の意味もある", ["ling4", "wai4"], [0, 2, [["另外", "lìngwài"], ["否则", "fǒuzé"], ["反而", "fǎn'ér"], ["以便", "yǐbiàn"]], "＿＿, wǒ hái xiǎng mǎi běn shū."]],
+["既…又…", "jì…yòu…", "〜でもあり、…でもある", "这个菜既便宜又好吃。", "Zhège cài jì piányi yòu hǎochī.", "この料理は安くておいしい。", "うしろが又なら「両方」。既然は「からには」", ["ji4", "you4"], [3, 1, [["既", "jì"], ["即", "jí"], ["如", "rú"], ["且", "qiě"]], "Zhège cài ＿＿ piányi yòu hǎochī."]],
+["又…又…", "yòu…yòu…", "〜だし…だし", "孩子们又唱又跳。", "Háizimen yòu chàng yòu tiào.", "子どもたちは歌ったり踊ったり。", "2つが同時にある。動作も様子も言える", ["you4", "you4"], [3, 1, [["又", "yòu"], ["也", "yě"], ["越", "yuè"], ["再", "zài"]], "Háizimen ＿＿ chàng yòu tiào."]],
+["一边…一边…", "yìbiān…yìbiān…", "〜しながら…", "他一边吃饭，一边看书。", "Tā yìbiān chīfàn, yìbiān kànshū.", "食べながら本を読む。", "動作だけに使う。様子なら又…又…", ["yi4", "bian1", "yi4", "bian1"], [6, 2, [["一边", "yìbiān"], ["一旦", "yídàn"], ["一样", "yíyàng"], ["万一", "wànyī"]], "Tā yìbiān chīfàn, ＿＿ kànshū."]],
+["越…越…", "yuè…yuè…", "〜すればするほど…", "雨越下越大。", "Yǔ yuè xià yuè dà.", "雨はますますひどくなる。", "越来越＋様子 は「だんだん〜」", ["yue4", "yue4"], [1, 1, [["越", "yuè"], ["又", "yòu"], ["更", "gèng"], ["再", "zài"]], "Yǔ ＿＿ xià yuè dà."]],
+["一方面…另一方面…", "yì fāngmiàn…lìng yì fāngmiàn…", "一方では〜、他方では…", "一方面要学习，另一方面要工作。", "Yì fāngmiàn yào xuéxí, lìng yì fāngmiàn yào gōngzuò.", "勉強もし、仕事もしなければならない。", "2つの面を並べる。作文で使える", ["yi4", "fang1", "mian4", "ling4", "yi4", "fang1", "mian4"], [7, 4, [["另一方面", "lìng yì fāngmiàn"], ["否则", "fǒuzé"], ["与其", "yǔqí"], ["幸亏", "xìngkuī"]], "Yì fāngmiàn yào xuéxí, ＿＿ yào gōngzuò."]],
+["以及", "yǐjí", "および、ならびに", "我买了笔、本子以及书包。", "Wǒ mǎi le bǐ, běnzi yǐjí shūbāo.", "ペン、ノート及びかばんを買った。", "書き言葉。並べた最後の前に置く", ["yi3", "ji2"], [7, 2, [["以及", "yǐjí"], ["以便", "yǐbiàn"], ["以免", "yǐmiǎn"], ["而且", "érqiě"]], "Wǒ mǎi le bǐ, běnzi ＿＿ shūbāo."]],
+["与", "yǔ", "〜と（書き言葉）", "这件事与我无关。", "Zhè jiàn shì yǔ wǒ wúguān.", "この件は私と関係がない。", "和・跟の書き言葉。「与える」ではない", ["yu3"], [3, 1, [["与", "yǔ"], ["而", "ér"], ["并", "bìng"], ["把", "bǎ"]], "Zhè jiàn shì ＿＿ wǒ wúguān."]],
+["同时", "tóngshí", "同時に、また", "他是老师，同时也是作家。", "Tā shì lǎoshī, tóngshí yě shì zuòjiā.", "彼は教師で、同時に作家だ。", "時間だけでなく、2つの面を並べる", ["tong2", "shi2"], [5, 2, [["同时", "tóngshí"], ["否则", "fǒuzé"], ["于是", "yúshì"], ["只要", "zhǐyào"]], "Tā shì lǎoshī, ＿＿ yě shì zuòjiā."]],
+["首先…其次…", "shǒuxiān…qícì…", "まず〜、次に…", "首先要认真，其次要坚持。", "Shǒuxiān yào rènzhēn, qícì yào jiānchí.", "まず真面目に、次に続けること。", "理由や大事なことを順に並べる", ["shou3", "xian1", "qi2", "ci4"], [6, 2, [["其次", "qícì"], ["其中", "qízhōng"], ["其他", "qítā"], ["与其", "yǔqí"]], "Shǒuxiān yào rènzhēn, ＿＿ yào jiānchí."]],
+["先…然后…", "xiān…ránhòu…", "まず〜、それから…", "我们先吃饭，然后看电影。", "Wǒmen xiān chīfàn, ránhòu kàn diànyǐng.", "先に食べて、それから映画を見る。", "時間の順番。然而（しかし）と区別", ["xian1", "ran2", "hou4"], [6, 2, [["然后", "ránhòu"], ["然而", "rán'ér"], ["虽然", "suīrán"], ["不然", "bùrán"]], "Wǒmen xiān chīfàn, ＿＿ kàn diànyǐng."]],
+["接着", "jiēzhe", "続いて、そのまま続けて", "他喝了口水，接着说下去。", "Tā hē le kǒu shuǐ, jiēzhe shuō xiàqù.", "水を一口飲み、続けて話した。", "「接する」ではなく「すぐ続けて」", ["jie1", "zhe5"], [6, 2, [["接着", "jiēzhe"], ["随着", "suízhe"], ["否则", "fǒuzé"], ["由于", "yóuyú"]], "Tā hē le kǒu shuǐ, ＿＿ shuō xiàqù."]],
+["总之", "zǒngzhī", "要するに、とにかく", "总之，健康最重要。", "Zǒngzhī, jiànkāng zuì zhòngyào.", "要するに、健康が一番大事だ。", "「之を総ぶれば」。作文の最後に使える", ["zong3", "zhi1"], [0, 2, [["总之", "zǒngzhī"], ["否则", "fǒuzé"], ["从而", "cóng'ér"], ["以便", "yǐbiàn"]], "＿＿, jiànkāng zuì zhòngyào."]],
+["例如", "lìrú", "例えば", "他会很多运动，例如打网球。", "Tā huì hěn duō yùndòng, lìrú dǎ wǎngqiú.", "いろいろな運動ができる、例えばテニス。", "比如と同じ。例如の方が書き言葉", ["li4", "ru2"], [7, 2, [["例如", "lìrú"], ["假如", "jiǎrú"], ["如果", "rúguǒ"], ["不如", "bùrú"]], "Tā huì hěn duō yùndòng, ＿＿ dǎ wǎngqiú."]],
+["其实", "qíshí", "実は、本当は", "其实我也不知道。", "Qíshí wǒ yě bù zhīdào.", "実は私も知らない。", "「其の実」。与其（〜よりは）と区別", ["qi2", "shi2"], [0, 2, [["其实", "qíshí"], ["与其", "yǔqí"], ["其中", "qízhōng"], ["其他", "qítā"]], "＿＿ wǒ yě bù zhīdào."]],
+["反正", "fǎnzhèng", "どうせ、とにかく", "反正没事，我陪你去。", "Fǎnzhèng méi shì, wǒ péi nǐ qù.", "どうせ暇だから、一緒に行くよ。", "反而（かえって）と区別", ["fan3", "zheng4"], [0, 2, [["反正", "fǎnzhèng"], ["反而", "fǎn'ér"], ["从而", "cóng'ér"], ["然而", "rán'ér"]], "＿＿ méi shì, wǒ péi nǐ qù."]],
+["结果", "jiéguǒ", "その結果、結局", "他没复习，结果没通过。", "Tā méi fùxí, jiéguǒ méi tōngguò.", "復習せず、結局合格しなかった。", "悪い結果に多い。名詞の「結果」にもなる", ["jie2", "guo3"], [5, 2, [["结果", "jiéguǒ"], ["否则", "fǒuzé"], ["幸亏", "xìngkuī"], ["为了", "wèile"]], "Tā méi fùxí, ＿＿ méi tōngguò."]],
+["至于", "zhìyú", "〜については", "我同意，至于时间，再商量。", "Wǒ tóngyì, zhìyú shíjiān, zài shāngliang.", "賛成だ。時間については相談しよう。", "話題を変えるとき。6級の語", ["zhi4", "yu2"], [4, 2, [["至于", "zhìyú"], ["由于", "yóuyú"], ["为了", "wèile"], ["作为", "zuòwéi"]], "Wǒ tóngyì, ＿＿ shíjiān, zài shāngliang."]],
+["随着", "suízhe", "〜につれて", "随着年龄增长，他变了。", "Suízhe niánlíng zēngzhǎng, tā biàn le.", "年を取るにつれて、彼は変わった。", "随＝「随う」。うしろに変化が来る", ["sui2", "zhe5"], [0, 2, [["随着", "suízhe"], ["接着", "jiēzhe"], ["作为", "zuòwéi"], ["为了", "wèile"]], "＿＿ niánlíng zēngzhǎng, tā biàn le."]]
+],LG=[["而の仲間", "而は漢文の「而」。前と後ろをつなぐだけで、組む字が意味を決める。然＝しかし、且＝そのうえ、因＝だから、从＝それによって、反＝かえって。", 0, 11, []], ["どちらを選ぶ", "捨てる方がどちらかを見る。宁可A也不B はAを選ぶ、与其A不如B はBを選ぶ。", 11, 19, [10]], ["さもないと", "否则・不然・要不然は「そうしないと」で同じ。要不是だけは「もし〜でなかったら」で、うしろに起きたことが来る。", 19, 25, []], ["就と才", "就・便は「早い、すんなり」、才は「遅い、やっと」。便は就の書き言葉。", 25, 30, [30, 31]], ["只の仲間", "只要は「それだけで足りる」、只有は「それがないとだめ」。うしろの就と才で見分ける。", 30, 36, []], ["しかし", "強さは 但是・然而 ＞ 不过 ＞ 只是。却は主語のうしろに置く。", 36, 43, [5, 34]], ["目的をいう", "为了は前、为的是・好・以便は後ろに目的が来る。以免は「〜しないように」。", 43, 52, []], ["所の仲間", "所＋動詞は漢文の「〜する所」。動詞を「〜するもの・こと」に変える。", 52, 57, []], ["だから・そこで", "由于は原因の前、因此・因而は結果の前。于是は原因ではなく「そこで次に」。", 57, 63, [4, 3]], ["たとえ〜でも", "即使・哪怕・就算・就是はどれも「たとえ」。うしろは也。まだ起きていない仮の話。", 63, 67, [62, 42]], ["どうであれ", "不管・无论・不论は同じ意味。うしろに疑問の語（谁・多など）と都が来る。尽管は「〜だけれども」で別。", 67, 71, [42]], ["もし", "如果・要是・假如・如は同じ「もし」。万一は悪いこと、一旦は「いったん起きると」。", 71, 77, []], ["そのうえ", "足す語。不但・不仅は前半、而且・并且は後半。甚至は極端な例、何况は「まして」。", 77, 88, [2]], ["並べる・同時に", "2つを並べる型。又は動作も様子も、一边は動作だけ。", 88, 96, []], ["話を進める", "順番・まとめ・言いかえ。作文と長い文を読むときの目印。", 96, 106, []]];
 const $=i=>document.getElementById(i),PACK=25,SEC=100;
 // 組：5級の語と、本人が送ったわからない語（復習）。記録は組ごとに別。切り替えると W・KEY・packs・s が入れ替わる
-const D=[{name:'5級',W:MAIN,key:'akasheet-v2',file:'audio',packs:{}},{name:'復習',W:MY,key:'akasheet-my-v1',file:'my',packs:{}}];
+const D=[{name:'5級',W:MAIN,key:'akasheet-v2',file:'audio',packs:{}},{name:'復習',W:MY,key:'akasheet-my-v1',file:'my',packs:{}},
+  {name:'つなぐ語',W:LK,G:LG,key:'akasheet-link-v1',file:'link',packs:{},mode:'gap'}].filter(d=>d.W.length);   // G=仲間ごとの組 [名,まとめ,始め,終わり,まぎらわしい語]。語の9列目は空欄補充の問題
 let dk=0,W=MAIN,KEY=D[0].key,packs=D[0].packs;
+// rk=rv の種類（red=×だけ mix=全部まぜて）, rg=その範囲, rm=×だけのときの出し方（write=中国語を打つ）
 // s: 保存する記録。base=番号順の現在地, again=わからなかった語, rv=見直し中の語の列, rn=見直しの総数, res=テストの最新の結果（1=覚えた 0=まだ）, tab=study(覚える)/test(テスト), sp=覚えるの現在地, cover=赤シート, end=見終わった範囲[始,終]（まとめの画面を出す）, log=日ごとの語数, miss=間違えた回数, t=最後に変えた時刻
-const S0=()=>({base:0,cur:0,turn:0,lap:1,again:[],rv:[],rn:0,end:null,res:{},tab:'study',sp:-1,cover:true,log:{},miss:{},goal:100,mode:'see',slow:false,n:0,t:0});let s=S0();
+const S0=()=>({base:0,cur:0,turn:0,lap:1,again:[],rv:[],rn:0,rk:'',rg:null,rm:'write',end:null,res:{},tab:'study',sp:-1,cover:true,log:{},miss:{},goal:100,mode:'see',slow:false,n:0,t:0});let s=S0();
 let open=false,auto=false,typed=-1,run=0,back=[],pend,ref=null,ready=false,timer,busy=false,dirty=false;
-const fix=o=>{const r={...S0(),...o},ok=i=>i>=0&&i<W.length;if(!ok(r.base))r.base=0;r.again=(r.again||[]).filter(a=>ok(a.i));r.rv=(r.rv||[]).filter(ok);if(!o?.res)r.res=Object.fromEntries(r.again.map(a=>[a.i,0]));   // 前の版の記録には結果がないので「もう一度」の語だけ赤にする
+const fix=o=>{const r={...S0(),mode:D[dk].mode||'see',...o},ok=i=>i>=0&&i<W.length;if(!ok(r.base))r.base=0;r.again=(r.again||[]).filter(a=>ok(a.i));r.rv=(r.rv||[]).filter(ok);if(!o?.res)r.res=Object.fromEntries(r.again.map(a=>[a.i,0]));   // 前の版の記録には結果がないので「もう一度」の語だけ赤にする
   if(!ok(r.sp))r.sp=r.rv[0]??r.base;r.cur=r.tab==='test'?r.rv[0]??r.base:r.sp;return r};
 const SS=()=>s.tab==='study';
-const setOf=i=>{const a=Math.floor(i/SEC)*SEC;return [a,Math.min(a+SEC,W.length)]};   // 100語ずつの組
+const setOf=i=>{const g=D[dk].G?.find(g=>i>=g[2]&&i<g[3]);if(g)return [g[2],g[3]];const a=Math.floor(i/SEC)*SEC;return [a,Math.min(a+SEC,W.length)]};   // 100語ずつの組。つなぐ語は仲間ごと
+const sets=()=>{const r=[];for(let a=0;a<W.length;a=setOf(a)[1])r.push(setOf(a));return r};
+const nm=(a,z)=>!D[dk].G?`${a+1}〜${z}番`:z-a===W.length?'ぜんぶ':D[dk].G.find(g=>g[2]===a)[0];
+const MD=()=>SS()?'see':s.rv.length&&s.rk==='red'&&!D[dk].G?s.rm:s.mode,JM=m=>m==='gap'||m==='write';   // 今の出し方。JM=アプリが正誤を決める出し方
+let got=null;   // アプリが決めた正誤。null=まだ答えていない
 const open1=()=>{   // 今の組の記録を読む。戻り値は新しく増えた語数
   s=S0();try{s=fix(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
   if(s.n&&s.n<W.length&&(s.lap>1||Object.keys(s.res).length>=s.n)&&s.base<s.n){s.base=s.cur=s.sp=s.n;s.rv=[];s.end=null}   // 一巡した後に語が増えたら、新しい語から始める
@@ -1077,25 +1195,38 @@ const strip=(e,a,z)=>{const c=i=>s.res[i]===1?'var(--ok)':s.res[i]===0?'var(--re
   e.style.background=`linear-gradient(90deg,${g.join(',')})`;const [y,n,m]=count(a,z);e.setAttribute('aria-label',`覚えた${y}、まだ${n}、テスト前${m}`)};
 let pn=null;   // 一時的に出す画面。{k:'list',a:組の始め} か {k:'fin',a,z}（覚えるを最後まで見た）
 const show=()=>{
-  const st=SS(),M=st?'see':s.mode,panel=!!pn||!st&&!!s.end;
+  if(!open)got=null;const st=SS(),M=MD(),jm=!st&&JM(M),panel=!!pn||!st&&!!s.end;
   const w=W[s.cur],hear=M==='hear'&&!open,n=s.log[day()]||0,goal=dk?Math.min(s.goal,W.length):s.goal;if(st&&!s.cover&&!auto)open=true;
   for(const b of document.querySelectorAll('[data-d]'))b.setAttribute('aria-pressed',+b.dataset.d===dk);
-  const [sa,sz]=setOf(s.cur);$('pos').textContent=pn?.k==='list'?'閉じる':(!st&&s.end?`${s.end[0]+1}〜${s.end[1]}番`:!st&&s.rv.length?`見直し ${s.rn-s.rv.length+1}/${s.rn}`:`${sa+1}〜${sz}番 ${s.cur-sa+1}/${sz-sa}`)+' ▾';strip($('bar'),...(pn?setOf(pn.a):!st&&s.end||[sa,sz]));paint($('mark'),s.cur);
-  $('tStudy').setAttribute('aria-pressed',st);$('tTest').setAttribute('aria-pressed',!st);$('rStudy').hidden=!st;$('rTest').hidden=st;$('again').hidden=$('ok').hidden=st;$('fwd').hidden=!st;$('cover').setAttribute('aria-pressed',s.cover);
-  for(const e of document.querySelectorAll('.card'))e.hidden=panel;$('end').hidden=!panel;if(pn)pn.k==='list'?listing():finish();else if(panel)ending();
+  const [sa,sz]=setOf(s.cur);$('pos').textContent=pn?.k==='list'?'閉じる':(!st&&s.end?nm(...s.end):!st&&s.rv.length?`${s.rk==='mix'?'まぜて':'見直し'} ${s.rn-s.rv.length+1}/${s.rn}`:`${nm(sa,sz)} ${s.cur-sa+1}/${sz-sa}`)+' ▾';strip($('bar'),...(pn?setOf(pn.a):!st&&s.end||[sa,sz]));paint($('mark'),s.cur);
+  $('tStudy').setAttribute('aria-pressed',st);$('tTest').setAttribute('aria-pressed',!st);$('rStudy').hidden=!st;$('rTest').hidden=st;$('again').hidden=$('ok').hidden=st;$('fwd').hidden=!st;$('again').textContent='× もう一度';$('ok').textContent='✓ 覚えた';if(jm){const w=open&&M==='write'&&got&&!got.ok&&got.t;$('ok').hidden=!w;if(w)$('ok').textContent='✓ 正解扱い';$('again').hidden=open&&!w;$('fwd').hidden=!open||!!w;if(!open)$('again').textContent='わからない'}
+  $('mGap').hidden=!D[dk].G;$('mWrite').hidden=!(s.rv.length&&s.rk==='red'&&!D[dk].G);document.querySelector('#words .deck').hidden=M==='write'&&!panel;$('cover').setAttribute('aria-pressed',s.cover);
+  for(const e of document.querySelectorAll('.card'))e.hidden=panel;if(M==='gap'&&!open)$('front').hidden=true;$('end').hidden=!panel;if(pn)pn.k==='list'?listing():finish();else if(panel)ending();
   $('cnt').textContent=`今日 ${n}語`;$('cnt').style.color=n>=goal?'var(--oktext)':'';
-  $('word').textContent=hear?'？':w[0];
-  const type=M==='type'&&!open;$('typ').hidden=!type;$('sheet').hidden=M==='type'||st&&!s.cover;if(type&&typed!==s.cur){typed=s.cur;$('typ').replaceChildren(...typer(w[7],w[0],r=>{const ok=r.every(x=>x.ok);open=true;show();$('res').replaceChildren(result(r));say('w');$('msg').textContent=ok?'正解です。':'赤い字のところを、音を聞いて確かめましょう。'}));}
+  const ask=M==='write'&&!open,wl=w[0].length;$('word').textContent=hear?'？':ask?w[2]:w[0];$('word').lang=ask?'ja':'zh-Hans';$('word').style.fontSize=ask?'26px':wl>4?`min(52px,calc((min(100vw,620px) - 48px)/${wl}))`:'';
+  const type=(M==='type'||jm)&&!open;$('typ').hidden=!type;$('sheet').hidden=M==='type'||jm||st&&!s.cover;if(type&&typed!==M+s.cur){typed=M+s.cur;if(jm)M==='gap'?gapQ(w):writeQ(w);else $('typ').replaceChildren(...typer(w[7],w[0].replace(/…/g,''),r=>{const ok=r.every(x=>x.ok);open=true;show();$('res').replaceChildren(result(r));say('w');$('msg').textContent=ok?'正解です。':'赤い字のところを、音を聞いて確かめましょう。'}));}
   if(!open){$('res').replaceChildren()}
-  $('hint').textContent=open?'':type?'ピンインを打つ。声調は1〜4か下の印で':hear?'聞いて、漢字と意味を思い出す':st?'1秒で読み方と意味が出るまで':'1秒で出なければ「もう一度」';
+  $('hint').textContent=open?'':ask?`${[...w[0].replace(/…/g,'')].length}字・${w[5]}`:type?'ピンインを打つ。声調は1〜4か下の印で':hear?'聞いて、漢字と意味を思い出す':st?'1秒で読み方と意味が出るまで':'1秒で出なければ「もう一度」';
   $('py').textContent=w[1];$('ja').textContent=w[2];$('note').textContent=w[6]?(/^セット/.test(w[6])?'':'注意：')+w[6]:'';
   $('ez').textContent=w[3];$('ep').textContent=w[4];$('ej').textContent=w[5];
   $('sheet').classList.toggle('off',open);$('answer').inert=!open;
-  $('ps').disabled=!open;$('prev').disabled=st?s.cur===sa:!back.length;
-  for(const [id,on] of [['mSee',s.mode==='see'],['mType',s.mode==='type'],['mHear',s.mode==='hear'],['slow',s.slow],['auto',auto]])$(id).setAttribute('aria-pressed',on);
+  $('ps').disabled=!open;$('pw').disabled=jm&&!open;$('prev').disabled=st?s.cur===sa:!back.length;
+  for(const [id,on] of [['mSee',M==='see'],['mType',M==='type'],['mHear',M==='hear'],['mGap',M==='gap'],['mWrite',M==='write'],['slow',s.slow],['auto',auto]])$(id).setAttribute('aria-pressed',on);
   $('auto').textContent=auto?'止める':'連続';
   const p=Math.floor(s.cur/PACK);load(p);load(p+1);
 };
+// 答えを出す。t=選んだ語・打った字
+const reply=(ok,t)=>{stop();const M=MD();got={ok,t};open=true;show();document.activeElement?.blur?.();
+  $('res').replaceChildren(E('div',ok?'○ 正解':t?`× ${t}`:'× 正しい答えはこれ',[],{className:'judge '+(ok?'y':'n')}));say(M==='gap'?'s':'w').then(()=>{if(got&&!got.ok&&!$('msg').textContent)$('msg').textContent='まねして1回読みましょう。'})};
+// 空欄補充：同じ語を選ぶ4択
+const gapQ=w=>{const [i,n,o,q]=w[8],e=w[3],l=o.map((_,k)=>k);for(let k=3;k;k--){const j=Math.floor(Math.random()*(k+1));[l[k],l[j]]=[l[j],l[k]]}
+  const ja=E('button','訳を見る',[],{className:'ja',onclick:()=>{ja.replaceWith(E('p',w[5],[],{className:'ja'}))}});
+  $('typ').replaceChildren(E('p',e.slice(0,i)+'＿＿'+e.slice(i+n),[],{className:'big',lang:'zh-Hans'}),E('p',q,[],{className:'qp'}),
+    E('div',null,l.map(k=>E('button',null,[E('span',o[k][0],[],{lang:'zh-Hans'}),E('small',o[k][1])],{onclick:()=>reply(!k,k?o[k][0]:'')})),{className:'opts',role:'group','aria-label':'入る語'}),ja)};
+// 日本語を見て、中国語を打つ
+const writeQ=w=>{const f=E('input',null,[],{id:'hz',lang:'zh-Hans',autocomplete:'off',autocapitalize:'off',spellcheck:false,placeholder:'中国語を打つ','aria-label':'中国語',enterKeyHint:'done'}),h=t=>t.replace(/[^\u4e00-\u9fff]/g,'');
+  const go=()=>{const t=f.value.trim();if(!h(t)){f.focus();return}reply(h(t)===h(w[0]),t)};f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();go()}});
+  $('typ').replaceChildren(E('div',null,[f,E('button','答え合わせ',[],{className:'pri',style:'flex:none',onclick:go})],{className:'row'}),E('p','中国語キーボード（拼音）で打って、漢字を選びます。',[],{className:'qp',style:'color:var(--gray)'}));f.focus()};
 const go=i=>{s.cur=i;if(SS())s.sp=i;open=false;typed=-1;$('sheet').style.transition='none';show();void $('sheet').offsetWidth;$('sheet').style.transition=''};
 const stop=()=>{run++;pend?.(false);if(auto){auto=false;au.pause();show()}};
 const next=()=>{s.base++;if(s.base>=W.length){s.base=0;s.lap++}};
@@ -1103,45 +1234,50 @@ const next=()=>{s.base++;if(s.base>=W.length){s.base=0;s.lap++}};
 const step=known=>{
   if(s.end||SS()||pn)return;stop();back.push(JSON.stringify(s));back=back.slice(-50);
   const i=s.cur;s.turn++;let last=null;
-  if(s.rv[0]===i){s.rv.shift();if(!s.rv.length)last=setOf(i)}
+  if(s.rv[0]===i){s.rv.shift();if(!s.rv.length)last=s.rg||setOf(i)}
   else if(i===s.base){const r=setOf(i);next();if(i+1===r[1])last=r}
   s.again=s.again.filter(a=>a.i!==i);
   if(known)s.log[day()]=(s.log[day()]||0)+1;else{s.again.push({i});s.miss[i]=(s.miss[i]||0)+1}
   s.res[i]=+known;
   s.end=last;go(s.rv[0]??s.base);save();
-  if(s.end)scrollTo(0,0);else if(s.mode==='hear')say('w');
+  if(s.end)scrollTo(0,0);else if(MD()==='hear')say('w');
 };
 const testAt=()=>s.rv[0]??s.base;   // テストの現在地
 const sums=(a,z)=>{const [y,n,m]=count(a,z),d=(c,t,l)=>E('span',null,[E('i',t,[],{className:'dot '+c,style:'font-style:normal'}),l]);return E('div',null,[d('y','✓',`覚えた ${y}`),d('n','×',`まだ ${n}`),m&&d('','',`テスト前 ${m}`)],{className:'sum'})};
 const study=i=>{stop();pn=null;back=[];s.tab='study';go(i);save();scrollTo(0,0)};
-const redo=(l,o)=>E('button',`× の${l.length}語だけテスト`,[],{...o,onclick:()=>{stop();pn=null;back.push(JSON.stringify(s));s.tab='test';s.end=null;s.rv=l;s.rn=l.length;s.again=s.again.filter(v=>!l.includes(v.i));go(testAt());save();scrollTo(0,0);if(s.mode==='hear')say('w')}});
+const runs=(l,k,rg)=>{stop();pn=null;if(k==='red')back.push(JSON.stringify(s));else back=[];s.tab='test';s.end=null;s.rk=k;s.rg=rg;s.rv=l;s.rn=l.length;s.again=k==='mix'?[]:s.again.filter(v=>!l.includes(v.i));go(testAt());save();scrollTo(0,0);if(MD()==='hear')say('w')};
+const redo=(l,o,rg)=>E('button',`× の${l.length}語だけテスト`+(D[dk].G?'':'（中国語を打つ）'),[],{...o,onclick:()=>runs(l,'red',rg)});
+const mixer=o=>D[dk].G&&E('button',`全部まぜてテスト（${W.length}語）`,[],{id:'mix',...o,onclick:()=>{const l=W.map((_,i)=>i);for(let k=l.length-1;k;k--){const j=Math.floor(Math.random()*(k+1));[l[k],l[j]]=[l[j],l[k]]}runs(l,'mix',[0,W.length])}});
 const reds=(a,z)=>{const r=[];for(let i=a;i<z;i++)if(s.res[i]===0)r.push(i);return r};
-const testAll=a=>{stop();pn=null;s.tab='test';s.base=a;s.again=[];s.rv=[];s.end=null;back=[];go(a);save();scrollTo(0,0);if(s.mode==='hear')say('w')};
+const testAll=a=>{stop();pn=null;s.tab='test';s.base=a;s.again=[];s.rv=[];s.rk='';s.rg=null;s.end=null;back=[];go(a);save();scrollTo(0,0);if(MD()==='hear')say('w')};
 // 「テスト」に移る。見ていた組と違う組の途中なら、見ていた組の最初から
 const toTest=()=>{
-  if(!SS()&&!pn)return;stop();const a=setOf(pn?pn.a:s.cur)[0];if(!SS()){pn=null;show();return}
+  if(!SS()&&!pn)return;stop();if(SS()&&!pn&&s.rk==='mix'&&s.rv.length&&!s.end){back=[];s.tab='test';go(testAt());save();return}const a=setOf(pn?pn.a:s.cur)[0];if(!SS()){pn=null;show();return}
   const at=s.end?s.end[0]:setOf(testAt())[0];if(at!==a)return testAll(a);
-  pn=null;back=[];s.tab='test';go(testAt());save();if(s.mode==='hear'&&!s.end)say('w');
+  pn=null;back=[];s.tab='test';go(testAt());save();if(MD()==='hear'&&!s.end)say('w');
 };
 const toStudy=()=>{if(SS()){if(pn){pn=null;show()}return}const a=s.end?s.end[0]:setOf(s.cur)[0];study(setOf(s.sp)[0]===a?s.sp:a)};
 // テストで100語を見終わったときのまとめ
 const ending=()=>{
-  const [a,z]=s.end,m=s.again.map(v=>v.i),n=z-a;
-  $('end').replaceChildren(...[E('h2',`${a+1}〜${z}番のテストが終わりました`),sums(a,z),
-    m.length&&redo(m,{id:'eRev',className:'pri'}),
-    E('button',s.base%SEC?`続きへ（${s.base+1}番から）`:s.base?`次の組へ（${s.base+1}番から）`:'最初の組へ（1番から）',[],{id:'eNext',className:m.length?'':'pri',onclick:()=>{s.end=null;s.again=[];if(s.base%SEC){back=[];go(s.base);save()}else study(s.base)}}),
-    E('button',`この${n}語をもう一度テスト`,[],{id:'eAll',onclick:()=>testAll(a)}),
+  const [a,z]=s.end,all=!!D[dk].G&&z-a===W.length,[ba,bz]=setOf(s.base),mid=s.base>ba,m=s.again.map(v=>v.i),n=z-a;
+  $('end').replaceChildren(...[E('h2',`${D[dk].G?'「'+nm(a,z)+'」':nm(a,z)}のテストが終わりました`),sums(a,z),
+    m.length&&redo(m,{id:'eRev',className:'pri'},[a,z]),
+    E('button',D[dk].G?`${mid?'続きへ':s.base?'次の仲間へ':'最初の仲間へ'}（${nm(ba,bz)}）`:mid?`続きへ（${s.base+1}番から）`:s.base?`次の組へ（${s.base+1}番から）`:'最初の組へ（1番から）',[],{id:'eNext',className:m.length?'':'pri',onclick:()=>{s.end=null;s.again=[];if(mid){back=[];go(s.base);save()}else study(s.base)}}),
+    all?0:E('button',`この${n}語をもう一度テスト`,[],{id:'eAll',onclick:()=>testAll(a)}),mixer(),
     E('button','1つ前の語に戻る',[],{disabled:!back.length,onclick:()=>$('prev').onclick()}),cells(a,z)].filter(Boolean));
 };
 // 「覚える」を最後まで見たとき
-const finish=()=>{const {a,z}=pn,b=z<W.length?z:0;$('end').replaceChildren(E('h2',`${a+1}〜${z}番を見終わりました`),
+const finish=()=>{const {a,z}=pn,b=z<W.length?z:0;$('end').replaceChildren(E('h2',`${D[dk].G?'「'+nm(a,z)+'」':nm(a,z)}を見終わりました`),
   E('button',`この${z-a}語をテスト`,[],{id:'fTest',className:'pri',onclick:()=>testAll(a)}),E('button',`この${z-a}語をもう一度見る`,[],{onclick:()=>study(a)}),
-  E('button',b?`次の組を見る（${b+1}番から）`:'最初の組を見る（1番から）',[],{onclick:()=>study(b)}),E('button','1つ前の語に戻る',[],{onclick:()=>{pn=null;show()}}))};
+  E('button',D[dk].G?`${b?'次':'最初'}の仲間を見る（${nm(...setOf(b))}）`:b?`次の組を見る（${b+1}番から）`:'最初の組を見る（1番から）',[],{onclick:()=>study(b)}),E('button','1つ前の語に戻る',[],{onclick:()=>{pn=null;show()}}))};
 // 組の語の一覧。印つき。押すとその語のカードへ
-const cells=(a,z)=>E('div',null,Array.from({length:z-a},(_,k)=>E('button',null,[E('span',W[a+k][0],[],{lang:'zh-Hans'}),paint(E('i'),a+k)],{className:a+k===s.cur?'now':'',onclick:()=>study(a+k)})),{className:'grid'});
-const listing=()=>{const [a,z]=setOf(pn.a),r=reds(a,z),mv=(d,l,t)=>E('button',l,[],{'aria-label':t,disabled:a+d<0||a+d>=W.length,style:'flex:0 0 52px',onclick:()=>{pn={k:'list',a:a+d};show()}});
-  $('end').replaceChildren(...[E('div',null,[mv(-SEC,'‹','前の組'),E('h2',`${a+1}〜${z}番`,[],{style:'text-align:center'}),mv(SEC,'›','次の組')],{className:'row'}),sums(a,z),
-    E('div',null,[E('button','最初から見る',[],{onclick:()=>study(a)}),E('button','全部テスト',[],{id:'lAll',onclick:()=>testAll(a)})],{className:'row'}),r.length&&redo(r,{id:'lRed',className:'pri'}),cells(a,z)].filter(Boolean))};
+const cells=(a,z)=>E('div',null,Array.from({length:z-a},(_,k)=>E('button',null,[E('span',W[a+k][0],[],{lang:'zh-Hans'}),paint(E('i'),a+k)],{className:a+k===s.cur?'now':'',onclick:()=>study(a+k)})),{className:'grid'+(D[dk].G?' w':'')});
+// 仲間を並べて違いをくらべる。押すとその語のカードへ
+const kin=i=>{const w=W[i];return E('button',null,[E('span',null,[E('b',w[0],[],{lang:'zh-Hans'}),E('em',w[1])]),E('span',null,[E('span',w[2],[],{style:'font-weight:600'}),E('small',w[6])]),paint(E('i'),i)],{className:'cmp k',onclick:()=>study(i)})};
+const listing=()=>{const [a,z]=setOf(pn.a),r=reds(a,z),G=D[dk].G,g=G?.find(g=>g[2]===a),mv=(b,l,t)=>E('button',l,[],{'aria-label':t,disabled:b<0||b>=W.length,style:'flex:0 0 52px',onclick:()=>{pn={k:'list',a:setOf(b)[0]};show()}});
+  $('end').replaceChildren(...[E('div',null,[mv(a-1,'‹','前の組'),E('h2',nm(a,z),[],{style:'text-align:center'}),mv(z,'›','次の組')],{className:'row'}),sums(a,z),
+    E('div',null,[E('button','最初から見る',[],{onclick:()=>study(a)}),E('button','全部テスト',[],{id:'lAll',onclick:()=>testAll(a)})],{className:'row'}),r.length&&redo(r,{id:'lRed',className:'pri'},[a,z]),...g?[E('p',g[1],[],{className:'box'}),E('div',null,Array.from({length:z-a},(_,k)=>kin(a+k))),g[4].length&&E('h2','まぎらわしい語'),g[4].length&&E('div',null,g[4].map(kin)),mixer(),E('h2','ほかの仲間'),
+      E('div',null,G.map(h=>{const [y,n]=count(h[2],h[3]);return E('button',null,[E('span',h[0]),E('small',`${y}/${h[3]-h[2]}`,[],{style:n?'color:var(--redtext)':''})],{className:h===g?'now':'',onclick:()=>{pn={k:'list',a:h[2]};show();scrollTo(0,0)}})}),{className:'grid w'})]:[cells(a,z)]].filter(Boolean))};
 const fwd=()=>{stop();const [a,z]=setOf(s.cur);if(s.cur+1<z)go(s.cur+1);else{pn={k:'fin',a,z};show();scrollTo(0,0)}save()};
 const wrow=(i,n)=>{const w=W[i],b=E('b',w[0]);b.lang='zh-Hans';const x=E('button',null,[b,E('span',null,[E('em',w[1]),E('span',w[2])]),n&&E('small',n)]);x.onclick=async()=>{stop();await load(Math.floor(i/PACK));say('w',i)};load(Math.floor(i/PACK));return x};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1160,14 +1296,14 @@ const play=async()=>{
   }
 };
 const flip=()=>{if(pn||!SS()&&s.end)return;stop();open=true;show();say('w')};
-$('sheet').onclick=flip;$('front').onclick=$('pw').onclick=()=>{stop();say('w')};
+$('sheet').onclick=flip;$('front').onclick=$('pw').onclick=()=>{if(JM(MD())&&!open)return;stop();say('w')};
 $('ps').onclick=$('ex').onclick=()=>{stop();say('s')};
 $('slow').onclick=()=>{s.slow=!s.slow;au.playbackRate=s.slow?.75:1;show();save()};
 $('auto').onclick=()=>{if(auto)stop();else play()};
-const mode=m=>{stop();pn=null;s.mode=m;open=false;typed=-1;show();save();if(m==='hear'&&!s.end)say('w')};
-$('mSee').onclick=()=>mode('see');$('mHear').onclick=()=>mode('hear');$('mType').onclick=()=>mode('type');
-$('ok').onclick=()=>step(true);$('again').onclick=()=>step(false);
-$('tStudy').onclick=toStudy;$('tTest').onclick=toTest;$('fwd').onclick=fwd;$('cover').onclick=()=>{stop();s.cover=!s.cover;open=false;show();save()};
+const mode=m=>{stop();pn=null;s[s.rv.length&&s.rk==='red'&&!D[dk].G?'rm':'mode']=m;open=false;typed=-1;show();save();if(m==='hear'&&!s.end)say('w')};
+$('mSee').onclick=()=>mode('see');$('mHear').onclick=()=>mode('hear');$('mType').onclick=()=>mode('type');$('mGap').onclick=()=>mode('gap');$('mWrite').onclick=()=>mode('write');
+$('ok').onclick=()=>step(true);$('again').onclick=()=>!SS()&&JM(MD())&&!open?reply(false,''):step(false);
+$('tStudy').onclick=toStudy;$('tTest').onclick=toTest;$('fwd').onclick=()=>SS()?fwd():got&&step(got.ok);$('cover').onclick=()=>{stop();s.cover=!s.cover;open=false;show();save()};
 $('pos').onclick=()=>{stop();pn=pn?.k==='list'?null:{k:'list',a:pn?pn.a:!SS()&&s.end?s.end[0]:setOf(s.cur)[0]};show();scrollTo(0,0)};
 $('prev').onclick=()=>{stop();if(SS()){if(s.cur>setOf(s.cur)[0]){go(s.cur-1);save()}return}if(back.length){s=JSON.parse(back.pop());go(s.cur);save()}};
 
@@ -1175,21 +1311,21 @@ $('prev').onclick=()=>{stop();if(SS()){if(s.cur>setOf(s.cur)[0]){go(s.cur-1);sav
 const deck=d=>{if(d===dk||!D[d].W.length)return;stop();au.pause();if(dirty){clearTimeout(timer);push()}try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
   dk=d;W=D[d].W;KEY=D[d].key;packs=D[d].packs;back=[];pn=null;const f=open1();jumps();go(s.cur);save();if(!$('log').hidden)record();else if(f)$('msg').textContent=`新しい語が${f}語入りました。`;try{localStorage.setItem('akasheet-deck',d)}catch{}};
 for(const e of document.querySelectorAll('.deck'))e.append(...D.map((v,i)=>E('button',`${v.name} ${v.W.length}語`,[],{'data-d':i,onclick:()=>deck(i)})));
-const jumps=()=>$('jump').replaceChildren(...Array.from({length:Math.ceil(W.length/SEC)},(_,n)=>{const o=E('option',`${n*SEC+1}〜${Math.min(W.length,(n+1)*SEC)}番`);o.value=n;return o}));
+const jumps=()=>$('jump').replaceChildren(...sets().map(([a,z])=>{const o=E('option',nm(a,z));o.value=a;return o}));
 const record=()=>{
   const days=[-6,-5,-4,-3,-2,-1,0].map(d=>[d,s.log[day(d)]||0]),max=Math.max(s.goal,...days.map(d=>d[1]));
   $('week').replaceChildren(...days.map(([d,n])=>{const x=new Date();x.setDate(x.getDate()+d);const i=E('i');i.style.setProperty('--h',Math.max(18,n/max*110)+'px');const c=E('div',null,[E('span',n),i,E('span',d?'日月火水木金土'[x.getDay()]:'今日')]);if(n)c.className='on';return c}));
-  $('secs').replaceChildren(...Array.from({length:Math.ceil(W.length/SEC)},(_,k)=>{const [a,z]=setOf(k*SEC),i=E('i',null,[],{role:'img'});strip(i,a,z);return E('div',null,[E('span',`${a+1}〜${z}番`),i,E('span',`${count(a,z)[0]}/${z-a}`)])}));
+  $('secs').replaceChildren(...sets().map(([a,z])=>{const i=E('i',null,[],{role:'img'});strip(i,a,z);return E('div',null,[E('span',nm(a,z),[],D[dk].G?{style:'width:112px'}:{}),i,E('span',`${count(a,z)[0]}/${z-a}`)])}));
   const m=Object.entries(s.miss).sort((a,b)=>b[1]-a[1]).slice(0,60);
   $('miss').replaceChildren(...m.length?m.map(([i,n])=>wrow(+i,n+'回')):[E('p','テストで「もう一度」を押した語がここに並びます。')]);
-  $('goal').value=s.goal;$('jump').value=Math.floor(s.cur/SEC);
+  $('goal').value=s.goal;$('jump').value=setOf(s.cur)[0];
 };
 $('goal').append(...[30,50,100,150,200,300].map(n=>{const o=E('option',n+'語');o.value=n;return o}));
 jumps();
 $('goal').onchange=e=>{s.goal=+e.target.value;show();save()};
-$('jump').onchange=e=>{study(+e.target.value*SEC);record()};
+$('jump').onchange=e=>{study(+e.target.value);record()};
 addEventListener('keydown',e=>{if(e.key===' '&&!$('words').hidden&&!e.target.matches('button,select,input,textarea')){e.preventDefault();open?say('s'):flip()}});
-try{if(localStorage.getItem('akasheet-deck')==='1')setTimeout(()=>deck(1))}catch{}
+try{const d=+localStorage.getItem('akasheet-deck');if(d>0&&D[d])setTimeout(()=>deck(d))}catch{}
 if(fresh)setTimeout(()=>{$('msg').textContent=`新しい語が${fresh}語入りました。`},300);
 show();
 
@@ -1445,10 +1581,10 @@ if('serviceWorker' in navigator){
 
 // 記録の引き継ぎ。単語と文章の記録をまとめて文字にする
 const kept=d=>{if(d===dk)return s;try{return JSON.parse(localStorage.getItem(D[d].key))||undefined}catch{}};
-$('exp').onclick=async()=>{const c=$('code');c.value=JSON.stringify({akasheet:1,s:kept(0)||S0(),x,y,m:kept(1)});c.select();let ok=false;try{await navigator.clipboard.writeText(c.value);ok=true}catch{}$('moved').textContent=ok?'コピーしました。':'上の文字を全部選んでコピーしてください。'};
+$('exp').onclick=async()=>{const c=$('code');c.value=JSON.stringify({akasheet:1,s:kept(0)||S0(),x,y,m:kept(1),l:kept(2)});c.select();let ok=false;try{await navigator.clipboard.writeText(c.value);ok=true}catch{}$('moved').textContent=ok?'コピーしました。':'上の文字を全部選んでコピーしてください。'};
 $('imp').onclick=()=>{let o;try{o=JSON.parse($('code').value.trim())}catch{}
   if(o?.akasheet!==1||typeof o.s?.base!=='number'||typeof o.s.log!=='object'){$('moved').textContent='記録の文字を読めませんでした。最初から最後まで貼ってあるか確かめてください。';return}
-  deck(0);stop();if(o.m?.log)try{localStorage.setItem(D[1].key,JSON.stringify(o.m))}catch{}
+  deck(0);stop();for(const [d,v] of [[1,o.m],[2,o.l]])if(v?.log&&D[d])try{localStorage.setItem(D[d].key,JSON.stringify(v))}catch{}
   s={...fix(o.s),n:W.length};back=[];go(s.cur);save();if(o.x?.tr&&o.x.py){x={tr:o.x.tr,py:o.x.py,t:0};xsave()}if(o.y?.seen){y=yfix(o.y);yq=null;ysave()}
   record();$('code').value='';$('moved').textContent='記録を読み込みました。'};
 const view=v=>{stop();run++;au.pause();for(const e of document.querySelectorAll('.view'))e.hidden=e.id!==v;if(v==='text')texts();if(v==='syn')syns();if(v==='log')record();if(v==='words')show();scrollTo(0,0)};
