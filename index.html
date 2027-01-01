@@ -91,7 +91,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--redtext);outl
 .mute{display:none;border-style:dashed;font-size:15px}body.quiet .mute{display:block}body.quiet :is(#pw,#ps,#slow){display:none}.row .mute{flex:1}
 .item.now{background:var(--well);border:0;border-radius:16px;padding:14px;margin-bottom:10px}.item .st{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:14px;margin-top:4px}.item .st span{display:inline-flex;gap:5px;align-items:center}.item .st .dot{font-style:normal}
 .abc{display:grid;gap:8px}.abc button{display:grid;grid-template-columns:1.4em 1fr;gap:8px;text-align:left;align-items:center;min-height:52px;padding:6px 14px;border-radius:14px;font-size:19px;font-weight:600}.abc button:disabled{opacity:1}.abc small{display:block;font-size:14px;font-weight:400;color:var(--redtext)}.abc .hit{border:2px solid var(--ok)}.abc .bad{border:2px solid var(--red)}
-.say{display:grid;grid-template-columns:2em 1fr;gap:0 6px;padding:8px 0;border-top:1px solid var(--line)}.say>i{font-style:normal;font-size:14px;color:var(--gray);padding-top:5px}.say b{font-size:19px;font-weight:600;display:block;line-height:1.5}.say em{font-style:normal;font-size:15px;color:var(--redtext);display:block}
+.say{width:100%;text-align:left;border:0;border-radius:0;align-items:start;background:none;display:grid;grid-template-columns:2em 1fr;gap:0 6px;padding:8px 0;border-top:1px solid var(--line)}.say:disabled{opacity:1}.say.on{background:var(--well)}.say>i{font-style:normal;font-size:14px;color:var(--gray);padding-top:5px}.say b{font-size:19px;font-weight:600;display:block;line-height:1.5}.say em{font-style:normal;font-size:15px;color:var(--redtext);display:block}
 .w10{display:grid;grid-template-columns:5.2em 1fr;gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;align-items:start}.w10 b{font-size:21px;line-height:1.3}.w10 em{font-style:normal;color:var(--redtext);font-size:15px;display:block}.w10 span{display:block}.w10 .c{font-size:17px;font-weight:600}.w10 .h{background:var(--red);border-radius:8px;min-height:44px}
 .pics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.pics div{background:var(--well);border-radius:12px;padding:8px 2px;font-size:20px;line-height:1.3}.pics b{display:block;font-size:15px}.pics em{display:block;font-style:normal;font-size:12px;color:var(--redtext)}
 .py{color:var(--redtext);font-size:15px}.day{display:flex;flex-direction:column;gap:12px}.day .seg button{padding:0 2px}
@@ -1171,10 +1171,11 @@ const say=(kind,i=s.cur)=>new Promise(done=>{
   sound(d[i%PACK][kind==='w'?0:1],done);
 });
 let hush=()=>{};   // 音声プレーヤーがあるとき、そちらを止める
-const sound=(b64,done)=>{
+const sound=(b64,done,cut)=>{   // cut=[始め,終わり]（秒）だけを鳴らす
   if(mute)return done(true);   // 単語・類義語・毎日の音はすべてここを通る
   hush();  au.pause();au.src='data:audio/mpeg;base64,'+b64;
   au.playbackRate=au.defaultPlaybackRate=s.slow?.75:1;au.preservesPitch=true;
+  au.ontimeupdate=cut?()=>{if(au.currentTime>=cut[1]){au.ontimeupdate=null;au.pause();done(true)}}:null;au.onloadedmetadata=cut?()=>{au.currentTime=cut[0]}:null;
   au.onended=()=>done(true);au.onerror=()=>done(false);
   au.play().catch(e=>{if(e.name==='NotAllowedError')$('msg').textContent='もう一度押すと音が出ます。';done(false)});
 };
@@ -1415,19 +1416,21 @@ const texts=()=>{
 
 // 毎日テキスト。DY[i]=[日付,題,聞き取りの問題数,書く（3=3文 100 200）] は T[i]（音読文）と同じ番号。中身と音は day番号.json を開いたときに読む（作り方は daily.py）
 // z: q=聞き取り「日-問」:[正解か,日付,選んだ答え,質問], pl=「日-話」の聞いた回数, rd=音読を開いた日, wd=10語を全部見た日, r=書いた文「日-番号」:[文,日付,見本と同じか]
-const ZKEY='akasheet-day-v1',dp={};let z={q:{},pl:{},rd:{},wd:{},r:{}},part='hear',hi=0,ho={},hpin=true,hja=false,wcov=true,wop=new Set(),shown2=new Set();
+const ZKEY='akasheet-day-v1',dp={};let z={q:{},pl:{},rd:{},wd:{},r:{}},part='hear',hi=0,ho={},hpin=true,hja=false,wcov=true,wop=new Set(),shown2=new Set(),hsee=new Set();   // hsee=答える前に文を見た話
 const zfix=o=>({q:{...o?.q},pl:{...o?.pl},rd:{...o?.rd},wd:{...o?.wd},r:{...o?.r}});
 try{z=zfix(JSON.parse(localStorage.getItem(ZKEY)||'{}'))}catch{}
 const zsave=()=>{try{localStorage.setItem(ZKEY,JSON.stringify(z))}catch{}};
-const dload=i=>dp[i]??=pack('day'+i).then(d=>{dp[i].data=d;if(cur===i&&part!=='read'&&!$('text').hidden)texts()}).catch(()=>{delete dp[i];const m=$('tmsg');if(m)m.textContent='読み込めませんでした。一覧に戻って、もう一度開いてください。'});
+// 問題が差し替わったら、前の問題の答えだけ外す
+const zprune=(i,d)=>{const q=d.L.flatMap(l=>l.q);let n=0;for(const k in z.q){const [a,m]=k.split('-');if(+a===i&&(q[m]?.[0]!==z.q[k][3]||!q[m][2].some(o=>o[0]===z.q[k][2]))){delete z.q[k];n++}}if(n)zsave()};
+const dload=i=>dp[i]??=pack('day'+i).then(d=>{dp[i].data=d;zprune(i,d);if(cur===i&&part!=='read'&&!$('text').hidden)texts()}).catch(()=>{delete dp[i];const m=$('tmsg');if(m)m.textContent='読み込めませんでした。一覧に戻って、もう一度開いてください。'});
 const rich=t=>t.split(/<\/?b>/).map((v,i)=>i%2?E('b',v):document.createTextNode(v));
 const md=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`};
-const dsay=b=>new Promise(done=>{pend?.(false);pend=done;sound(b,done)});
+const dsay=(b,c)=>new Promise(done=>{pend?.(false);pend=done;sound(b,done,c)});
 const note2=t=>E('p',t,[],{id:'tmsg',role:'status',style:'font-size:14px;color:var(--gray)'});
 // それぞれの進み具合 [済んだ数,全部]
 const dst=i=>{const [,,n,r]=DY[i],c=(o,f)=>Object.keys(o).filter(k=>k.startsWith(i+'-')&&f(o[k])).length;return {hear:[c(z.q,()=>1),n,c(z.q,v=>v[0])],read:[z.rd[i]?1:0,1],ten:[z.wd[i]?1:0,1],write:[c(z.r,v=>v[0].trim()),r===3?3:1]}};
 const PART=[['hear','聞く'],['read','音読'],['ten','10語'],['write','書く']];
-const dopen=i=>{cur=i;k=0;hi=0;ho={};wop=new Set();shown2=new Set();part=DY[i]?'hear':'read';tload(i);if(DY[i])dload(i);texts();scrollTo(0,0)};
+const dopen=i=>{cur=i;k=0;hi=0;ho={};hsee=new Set();wop=new Set();shown2=new Set();part=DY[i]?'hear':'read';tload(i);if(DY[i])dload(i);texts();scrollTo(0,0)};
 const dlist=()=>{
   const now=day(),row=(i,on)=>{const t=DY[i],st=t&&dst(i);return E('button',null,[on&&E('small','今日のテキスト'),E('b',t?`${md(t[0])} ${t[1]}`:T[i].j,[],{style:'font-size:19px'}),st&&E('span',null,PART.map(([p,l])=>{const [a,b,c]=st[p];return E('span',null,[E('i',a>=b?'✓':'',[],{className:'dot'+(a>=b?' y':'')}),l+(p==='hear'&&a?` ${c}/${b}正解`:p==='write'&&a&&b>1?` ${a}/${b}`:'')])}),{className:'st'})],{className:'item'+(on?' now':''),onclick:()=>dopen(i)})};
   const ids=T.map((_,i)=>i),td=ids.find(i=>DY[i]?.[0]===now),past=ids.filter(i=>!DY[i]||DY[i][0]<now).reverse(),next=ids.filter(i=>DY[i]?.[0]>now);
@@ -1440,22 +1443,24 @@ const dhear=i=>{
   const d=dp[i]?.data;if(!d)return [note2('読み込んでいます。')];
   const l=d.L[hi],q0=d.L.slice(0,hi).reduce((a,v)=>a+v.q.length,0),id=n=>`${i}-${q0+n}`,res=n=>ho[id(n)],ans=l.q.map((_,n)=>res(n)),at=ans.findIndex(v=>v==null),end=at<0,msg=note2(''),me=()=>++run;
   const ask=async n=>{stop();me();await dsay(l.qa[n])};
-  const hear=async()=>{stop();const r=me();msg.textContent='会話を聞いています…';if(!await dsay(l.a)||r!==run)return;z.pl[`${i}-${hi}`]=(z.pl[`${i}-${hi}`]||0)+1;zsave();if(!end){msg.textContent='質問';await wait(600);if(r===run)await dsay(l.qa[at])}if(r===run)msg.textContent=end?'':'合う答えを選びましょう。'};
-  const pick=(n,o)=>{stop();au.pause();const x=l.q[n];ho[id(n)]=o;z.q[id(n)]??=[+!o,day(),x[2][o][0],x[0]];zsave();texts();const nx=l.q.findIndex((_,m)=>res(m)==null);if(nx>=0)ask(nx);$('tbody').querySelector(nx>=0?`[data-q="${nx}"]`:'#dres')?.scrollIntoView({block:'nearest'})};
+  const hear=async()=>{stop();const r=me();const N=end?1:d.H?.times||1;for(let c=1;c<=N;c++){msg.textContent=N>1?`聞いています… ${c}回目 / ${N}回`:'聞いています…';if(!await dsay(l.a)||r!==run)return;if(c<N){await wait(1200);if(r!==run)return}}z.pl[`${i}-${hi}`]=(z.pl[`${i}-${hi}`]||0)+1;zsave();if(!end){msg.textContent='質問';await wait(600);if(r===run)await dsay(l.qa[at])}if(r===run)msg.textContent=end?'':'合う答えを選びましょう。'};
+  const pick=(n,o)=>{stop();au.pause();const x=l.q[n];ho[id(n)]=o;z.q[id(n)]??=[+!o,day(),x[2][o][0],x[0],+hsee.has(hi)];zsave();texts();const nx=l.q.findIndex((_,m)=>res(m)==null);if(nx>=0)ask(nx);$('tbody').querySelector(nx>=0?`[data-q="${nx}"]`:'#dres')?.scrollIntoView({block:'nearest'})};
   const box=(x,n)=>{const a=res(n),dn=a!=null;if(!x.o){const o=[0,1,2,3];for(let k=3;k;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}x.o=o}
     return E('div',null,[E('div',null,[E('p',`質問${q0+n+1}`,[],{style:'font-weight:700;flex:none;align-self:center'}),!mute&&E('button','質問を聞く',[],{disabled:!dn&&n!==at,onclick:()=>ask(n)})],{className:'row'}),(end||mute)&&E('p',x[0],[],{className:'big',lang:'zh-Hans',style:'font-size:20px'}),(end||mute)&&E('p',x[1],[],{className:'py'}),
       (dn||n===at)&&E('div',null,x.o.map((o,k)=>E('button',null,[E('span','ABCD'[k]),E('span',null,[E('span',x[2][o][0]+(dn&&!o?' ○':dn&&o===a?' ×':''),[],{lang:'zh-Hans'}),end&&E('small',x[2][o][1])])],{disabled:dn,className:dn?!o?'hit':o===a?'bad':'':'',onclick:()=>pick(n,o)})),{className:'abc',role:'group','aria-label':'答え'}),
       end&&E('p',null,rich(x[3]),{className:'box'})],{className:'day','data-q':n})};
-  const show=end||mute,script=show&&E('div',null,l.t.map(([v,c,p])=>E('div',null,[E('i',v),E('span',null,[E('b',c,[],{lang:'zh-Hans'}),hpin&&E('em',p)])],{className:'say'})));
+  const show=end||mute||hsee.has(hi),script=show&&E('div',null,l.t.map(([v,c,p],n)=>E('button',null,[E('i',v),E('span',null,[E('b',c,[],{lang:'zh-Hans'}),hpin&&E('em',p)])],{className:'say',disabled:mute,onclick:e=>{stop();for(const b of e.currentTarget.parentNode.children)b.classList.toggle('on',b===e.currentTarget);if(l.at)dsay(l.a,l.at[n])}})));
+  const pre=d.H?.pre?.length&&!end&&E('div',null,[E('p','聞く前に、この語を声に出して読みましょう。',[],{style:'font-size:14px;color:var(--gray)'}),...d.H.pre.map(([w,p,m])=>E('p',null,[E('b',w,[],{lang:'zh-Hans',style:'font-size:19px'}),E('span',' '+p+' ',[],{className:'py'}),E('span',m)]))],{className:'box',style:'white-space:normal'});
   const last=hi===d.L.length-1,mv=(n,t,o)=>E('button',t,[],{...o,onclick:()=>{stop();au.pause();hi=n;texts();scrollTo(0,0)}});
   const all=d.L.flatMap((v,a)=>v.q.map((_,n)=>d.L.slice(0,a).reduce((s,w)=>s+w.q.length,0)+n)),ok=all.filter(n=>ho[i+'-'+n]===0).length,fin=all.every(n=>ho[i+'-'+n]!=null);
-  return [E('p',`${hi+1} / ${d.L.length}　${new Set(l.t.map(v=>v[0])).size>1?'会話':'短い文章'}`),
+  return [E('p',`${hi+1} / ${d.L.length}　${new Set(l.t.map(v=>v[0])).size>1?'会話':'短い文章'}${d.H?.stage?`　${d.H.stage}`:''}`),hi===0&&pre,
     !mute&&E('div',null,[E('button',end?'もう一度聞く':'▶ 聞いて答える',[],{id:'dplay',className:end?'':'pri',onclick:hear}),tgl('ゆっくり',s.slow,()=>{stop();au.pause();s.slow=!s.slow;save()})],{className:'row'}),msg,
-    mute&&script,...l.q.map(box),end&&E('div',null,[E('p',`${l.q.length}問中${ans.filter(v=>v===0).length}問正解`,[],{style:'font-weight:700'})],{id:'dres'}),
-    show&&E('div',null,[tgl('ピンイン',hpin,()=>hpin=!hpin),end&&tgl('訳',hja,()=>hja=!hja)],{className:'row'}),!mute&&script,end&&hja&&E('p',l.tr,[],{className:'box'}),
+    !mute&&!end&&(hsee.has(hi)?E('p','文を押すと、その文だけ聞けます。',[],{style:'font-size:14px;color:var(--gray)'}):E('button','聞き取れないときは、文を見ながら聞く',[],{id:'dsee',onclick:()=>{hsee.add(hi);texts()}})),(mute||!end)&&show&&tgl('ピンイン',hpin,()=>hpin=!hpin),
+    (mute||!end)&&script,...l.q.map(box),end&&E('div',null,[E('p',`${l.q.length}問中${ans.filter(v=>v===0).length}問正解`,[],{style:'font-weight:700'})],{id:'dres'}),
+    end&&E('div',null,[!mute&&tgl('ピンイン',hpin,()=>hpin=!hpin),tgl('訳',hja,()=>hja=!hja)],{className:'row'}),!mute&&end&&E('p','文を押すと、その文だけ聞き直せます。',[],{style:'font-size:14px;color:var(--gray)'}),!mute&&end&&script,end&&hja&&E('p',l.tr,[],{className:'box'}),
     fin&&E('p',`今日の聞き取り：${all.length}問中${ok}問正解`,[],{style:'font-weight:700'}),
     E('div',null,[mv(hi-1,'前へ',{disabled:!hi}),last&&end?E('button','音読へ',[],{className:'pri',onclick:()=>{part='read';texts();scrollTo(0,0)}}):mv(hi+1,'次へ',{disabled:last,className:end?'pri':''})],{className:'row'}),
-    fin&&last&&E('button','はじめから解き直す',[],{onclick:()=>{stop();ho={};hi=0;d.L.forEach(v=>v.q.forEach(x=>delete x.o));texts();scrollTo(0,0)}})].filter(Boolean)};
+    fin&&last&&E('button','はじめから解き直す',[],{onclick:()=>{stop();ho={};hsee=new Set();hi=0;d.L.forEach(v=>v.q.forEach(x=>delete x.o));texts();scrollTo(0,0)}})].filter(Boolean)};
 // 10語：赤シートをめくりながら例文を聞く
 const dten=i=>{
   const d=dp[i]?.data;if(!d)return [note2('読み込んでいます。')];
@@ -1689,7 +1694,7 @@ const weekly=()=>{
   O.push(`【赤シート中国語 1週間の記録】${sh(ds[0])}〜${sh(t)}`,'この記録を確認して、フィードバックをください。','','■日ごとの語数（テストで覚えた語）',ds.map(v=>`${sh(v)} `+(D.map((g,d)=>K[d].log?.[v]?`${g.name}${K[d].log[v]}`:'').filter(Boolean).join('・')||'0')+(y.log[v]?`・類義語${y.log[v]}問`:'')).join('\n'));
   D.forEach((g,d)=>{const r=K[d].res||{},q=Object.values(r),m=diff(K[d].miss,A.miss?.[d]).filter(v=>g.W[v[0]]);if(q.length)O.push('',`■${g.name}：いま覚えた${q.filter(v=>v===1).length}・まだ${q.filter(v=>v===0).length}（全${g.W.length}語）`);if(m.length)O.push(`間違えた語${m.length}：`+m.slice(0,80).map(([i,n])=>g.W[i][0]+(n>1?`×${n}`:'')+(r[i]===1?'（その後○）':'')).join('、')+(m.length>80?' ほか':''))});
   const ym=diff(y.miss,A.y).filter(v=>yw(v[0]));if(ym.length)O.push('','■類義語で間違えた語：'+ym.map(([id,n])=>{const g=Y[id.split('-')[0]];return `${yw(id)[0]}（${g.w.map(v=>v[0]).join('/')}）`+(n>1?`×${n}`:'')}).join('、'));
-  const q=Object.entries(z.q).filter(v=>inn(v[1][1]));if(q.length){O.push('',`■毎日テキスト 聞き取り：${q.length}問中${q.filter(v=>v[1][0]).length}問正解`);for(const [id,v] of q)if(!v[0])O.push(`× ${sh(DY[+id.split('-')[0]]?.[0]||'')} ${v[3]} →選んだ答え：${v[2]}`)}
+  const q=Object.entries(z.q).filter(v=>inn(v[1][1]));if(q.length){O.push('',`■毎日テキスト 聞き取り：${q.length}問中${q.filter(v=>v[1][0]).length}問正解`);for(const [id,v] of q)if(!v[0])O.push(`× ${sh(DY[+id.split('-')[0]]?.[0]||'')} ${v[3]} →選んだ答え：${v[2]}`);const sn=q.filter(v=>v[1][4]).length;if(sn)O.push(`文を見ながら聞いた問題 ${sn}問`)}
   const c=(o)=>Object.values(o).filter(inn).length;if(c(z.rd)||c(z.wd))O.push(`音読を開いた日 ${c(z.rd)}・10語を見終えた日 ${c(z.wd)}`);
   const r=Object.entries(z.r).filter(v=>inn(v[1][1]));if(r.length){O.push('','■書いた中国語');for(const [id,v] of r){const [i,n]=id.split('-');O.push(`${sh(DY[i]?.[0]||'')}${n==='t'?' 作文':` ${+n+1}`}：${v[0].trim()}${v[2]===1?'（見本と同じ）':''}`)}}
   const tr=Object.entries(x.tr).filter(([id,v])=>v.trim()&&A.tr?.[id]!==v);if(tr.length){O.push('','■書いた訳');for(const [id,v] of tr){const [i,n]=id.split('-');if(T[i]?.s[n])O.push(`${T[i].s[n][0]} → ${v.trim()}`)}}
