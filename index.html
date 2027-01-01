@@ -49,15 +49,15 @@ button:disabled{opacity:.35}
 .deck button{min-height:36px;font-size:15px}
 #day{display:flex;gap:10px;align-items:center;font-size:14px}#day b{font-size:17px}
 #day i,#secs i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}#day i::before,#secs i.old::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
-#log{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:2;padding:12px 16px 32px}#log>div{max-width:588px;margin:auto}
-#log h2{font-size:17px;margin:24px 0 8px}#log[hidden]{display:none}
+:is(#log,#conf){position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:2;padding:12px 16px 32px}:is(#log,#conf)>div{max-width:588px;margin:auto}
+:is(#log,#conf) h2{font-size:17px;margin:24px 0 8px}:is(#log,#conf)[hidden]{display:none}
 #week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:var(--gray);align-items:end}
 #week div{display:flex;flex-direction:column;align-items:center;gap:4px}#week i{width:18px;border-radius:9px;background:var(--line);height:var(--h)}#week .on i{background:var(--red)}
 #secs div{display:flex;gap:10px;align-items:center;font-size:14px;min-height:28px}#secs span:first-child{width:92px}#secs span:last-child{width:60px;text-align:right}
 #miss button,.lines button{display:grid;grid-template-columns:5em 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0}
 #miss b,.lines b{font-size:20px}#miss em,.lines em{font-style:normal;color:var(--redtext);display:block;font-size:15px}#miss small,.lines small{font-size:14px;color:var(--gray)}
 #set{display:flex;gap:10px;align-items:center;justify-content:space-between}
-nav{display:flex;gap:6px;flex:1}nav button{flex:1 1 auto;padding:0 2px;font-size:15px;white-space:nowrap}nav button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav{display:flex;gap:6px;flex:1}nav button{flex:1 1 auto;padding:0 2px;font-size:15px;white-space:nowrap}nav button[data-v=conf]{flex:0 0 40px;padding:0;display:grid;place-items:center}nav button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .view[hidden],[hidden]{display:none!important}
 input,textarea{font:inherit;font-size:18px;width:100%;color:inherit;background:var(--bg);border:1px solid var(--gray);border-radius:12px;padding:10px 12px;min-height:46px}
 textarea{resize:vertical;min-height:84px}
@@ -112,8 +112,8 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* 単語と類義語は、語の音を出すと教材の音声が止まるので、小さいプレーヤーを出さずボタンの場所を空ける */
 body:has(#words:not([hidden])) #mini,body:has(#syn:not([hidden])) #mini{display:none}
 main{padding-bottom:max(16px,env(safe-area-inset-bottom))}
-.pl #log,.pl #text,.pl #tracks{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-#log{top:env(safe-area-inset-top)}
+.pl :is(#log,#conf),.pl #text,.pl #tracks{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+:is(#log,#conf){top:env(safe-area-inset-top)}
 dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop{background:#0006}
 #now{width:100%;max-width:none;height:100%;max-height:none;margin:0}#now>div{max-width:460px;margin:auto;min-height:100%;padding:calc(8px + env(safe-area-inset-top)) 26px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
 #nclose{border:0;align-self:center;width:64px}#now .cov{width:min(100%,38vh);height:auto;aspect-ratio:1;margin:auto;border-radius:16px;font-size:64px;box-shadow:0 8px 30px #0003}
@@ -123,7 +123,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 #rates button,#reps button{padding:0;min-width:0}
 #menu{width:min(90%,360px);border-radius:20px}#menu>div{padding:18px;display:grid;gap:10px}#menu h2{font-size:18px;margin:0;text-align:center}
 #hint2{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:596px;margin:auto;z-index:4;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:15px}#hint2 p{margin:0;flex:1}#hint2 button{border-color:currentColor}.pl #hint2{bottom:calc(84px + env(safe-area-inset-bottom))}
-.pl,.pl #log{scroll-padding-bottom:110px}
+.pl,.pl :is(#log,#conf){scroll-padding-bottom:110px}
 #now>div:focus{outline:none}#blyr{align-self:center;min-width:190px}
 #lyr{flex:1 1 0;min-height:180px;overflow-y:auto;overscroll-behavior:contain;border-block:1px solid var(--line);padding:10px 0 16px}
 #now .ly{height:100%;justify-content:flex-start;gap:6px}#now .ly>.cov,.ly>#na,.ly>#reps{display:none}
@@ -131,7 +131,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 .zi{display:inline-flex;flex-direction:column;align-items:center;padding:0 2px;min-width:27px}.zi i{font-style:normal;font-size:14px;line-height:1.25;color:var(--redtext);min-height:1.25em}.zi b{font-weight:500;font-size:25px;line-height:1.3}.zi.pu{min-width:0;padding:0}
 .nopy .zi i{visibility:hidden}.memo{font-size:15px;color:var(--gray);margin:0 0 6px}.lh{font-size:17px;margin:14px 0 8px;text-align:left}#lyr .row{margin-top:12px}#lyr button{padding:0 8px}#lyr p{margin:0 0 10px}#lyr p.memo{margin:0 0 6px}
 </style></head><body><main id="words" class="view">
-<header><nav aria-label="画面"><button data-v="words" aria-current="page">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button></nav></header>
+<header><nav aria-label="画面"><button data-v="words" aria-current="page">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button><button data-v="conf" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke-width="2"/><circle cx="12" cy="12" r="6.6" stroke-width="2"/><circle cx="12" cy="12" r="8.9" stroke-width="2.8" stroke-dasharray="3.5 3.49"/></svg></button></nav></header>
 <div class="row deck" role="group" aria-label="単語の組"></div>
 <div class="seg" role="group" aria-label="覚えるかテストか"><button id="tStudy">覚える</button><button id="tTest">テスト</button></div>
 <div id="day"><b id="cnt"></b><i id="bar" role="img"></i><button id="pos" aria-label="一覧を開く"></button></div>
@@ -147,23 +147,25 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <p id="msg" role="status"></p>
 </main>
 <section id="syn" class="view" hidden aria-label="類義語">
-<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn" aria-current="page">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button></nav></header>
+<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn" aria-current="page">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button><button data-v="conf" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke-width="2"/><circle cx="12" cy="12" r="6.6" stroke-width="2"/><circle cx="12" cy="12" r="8.9" stroke-width="2.8" stroke-dasharray="3.5 3.49"/></svg></button></nav></header>
 <button class="mute">音を出さない設定です（押すと音が出る）</button><div id="ybody"></div></section>
 <section id="text" class="view" hidden aria-label="毎日テキスト">
-<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text" aria-current="page">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button></nav></header>
+<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text" aria-current="page">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button><button data-v="conf" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke-width="2"/><circle cx="12" cy="12" r="6.6" stroke-width="2"/><circle cx="12" cy="12" r="8.9" stroke-width="2.8" stroke-dasharray="3.5 3.49"/></svg></button></nav></header>
 <button class="mute">音を出さない設定です（押すと音が出る）</button><div id="tbody"></div></section>
 <section id="log" class="view" hidden aria-label="記録"><div>
-<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log" aria-current="page">記録</button></nav></header>
+<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log" aria-current="page">記録</button><button data-v="conf" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke-width="2"/><circle cx="12" cy="12" r="6.6" stroke-width="2"/><circle cx="12" cy="12" r="8.9" stroke-width="2.8" stroke-dasharray="3.5 3.49"/></svg></button></nav></header>
 <div class="row deck" role="group" aria-label="単語の組" style="margin-top:12px"></div>
 <button id="wk" class="pri" style="width:100%;margin-top:14px">1週間の記録をコピー</button>
 <p id="wkm" role="status" style="font-size:14px;color:var(--gray);margin:6px 0 0">週に1回、コピーしてClaudeに貼ると、フィードバックが返ります。</p>
 <h2>この7日に覚えた語</h2><div id="week"></div>
 <h2 id="lap">テストの結果</h2><div id="secs"></div>
 <h2>間違えた語</h2><div id="miss"></div>
-<h2>設定</h2><div id="set"><label for="goal">1日の目標</label><select id="goal"></select></div>
-<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px"><label for="jump">見る組</label><select id="jump"></select></div>
-<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px"><span>音</span><div class="seg" style="width:240px" role="group" aria-label="音"><button id="sOn">出す</button><button id="sOff">出さない</button></div></div>
+</div></section>
+<section id="conf" class="view" hidden aria-label="設定"><div>
+<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks">音声</button><button data-v="log">記録</button><button data-v="conf" aria-label="設定" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke-width="2"/><circle cx="12" cy="12" r="6.6" stroke-width="2"/><circle cx="12" cy="12" r="8.9" stroke-width="2.8" stroke-dasharray="3.5 3.49"/></svg></button></nav></header><h2>音</h2><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px"><span>音を出す</span><div class="seg" style="width:240px" role="group" aria-label="音を出すか"><button id="sOn">出す</button><button id="sOff">出さない</button></div></div>
 <p style="font-size:14px;color:var(--gray);margin:4px 0 0">「出さない」にすると、単語・類義語・毎日の音が止まります。「音声」の画面だけは、再生を押せば鳴ります。</p>
+<h2 id="gdeck">単語</h2><div id="set"><label for="goal">1日の目標</label><select id="goal"></select></div>
+<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px"><label for="jump">見る組</label><select id="jump"></select></div>
 <p id="saved" style="font-size:14px;color:var(--gray)"></p>
 <details id="move"><summary>記録の引き継ぎ</summary>
 <p>別の端末や新しいアプリに記録を移せます。「書き出す」で出た文字を全部コピーし、移す先でこの欄に貼って「読み込む」を押します。</p>
@@ -171,7 +173,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}dialog::backdrop
 <div class="row"><button id="exp">書き出す</button><button id="imp">読み込む</button></div><p id="moved" role="status"></p></details>
 </div></section>
 <section id="tracks" class="view" hidden aria-label="音声">
-<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks" aria-current="page">音声</button><button data-v="log">記録</button></nav></header>
+<header><nav aria-label="画面"><button data-v="words">単語</button><button data-v="syn">類義語</button><button data-v="text">毎日</button><button data-v="tracks" aria-current="page">音声</button><button data-v="log">記録</button><button data-v="conf" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke-width="2"/><circle cx="12" cy="12" r="6.6" stroke-width="2"/><circle cx="12" cy="12" r="8.9" stroke-width="2.8" stroke-dasharray="3.5 3.49"/></svg></button></nav></header>
 <div id="albums" class="row" role="group" aria-label="アルバム"></div>
 <div id="ahead"><h2 id="aname"></h2><p id="ainfo"></p>
 <div id="abtn"><button id="shuf" class="rnd" aria-label="順番を混ぜて再生"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c2 0 3.3-1.6 4.4-3.500M13.5 9.500C14.5 8 15.8 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button id="pall">▶ 再生</button><button id="add" class="rnd" aria-label="音声を取り込む"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
@@ -1125,7 +1127,7 @@ const MAIN=[
 ["结果", "jiéguǒ", "その結果、結局", "他没复习，结果没通过。", "Tā méi fùxí, jiéguǒ méi tōngguò.", "復習せず、結局合格しなかった。", "悪い結果に多い。名詞の「結果」にもなる", ["jie2", "guo3"], [5, 2, [["结果", "jiéguǒ"], ["否则", "fǒuzé"], ["幸亏", "xìngkuī"], ["为了", "wèile"]], "Tā méi fùxí, ＿＿ méi tōngguò."], [0, "原因 → 悪い結果", [["他没复习，结果", "Tā méi fùxí, jiéguǒ"], [["没通过", "méi tōngguò"], ["要复习", "yào fùxí"], ["认真复习了", "rènzhēn fùxí le"]]]]],
 ["至于", "zhìyú", "〜については", "我同意，至于时间，再商量。", "Wǒ tóngyì, zhìyú shíjiān, zài shāngliang.", "賛成だ。時間については相談しよう。", "話題を変えるとき。6級の語", ["zhi4", "yu2"], [4, 2, [["至于", "zhìyú"], ["由于", "yóuyú"], ["为了", "wèile"], ["作为", "zuòwéi"]], "Wǒ tóngyì, ＿＿ shíjiān, zài shāngliang."], [10, "話題を変える", null]],
 ["随着", "suízhe", "〜につれて", "随着年龄增长，他变了。", "Suízhe niánlíng zēngzhǎng, tā biàn le.", "年を取るにつれて、彼は変わった。", "随＝「随う」。うしろに変化が来る", ["sui2", "zhe5"], [0, 2, [["随着", "suízhe"], ["接着", "jiēzhe"], ["作为", "zuòwéi"], ["为了", "wèile"]], "＿＿ niánlíng zēngzhǎng, tā biàn le."], [0, "変化 → 変化", [["随着年龄增长，他", "Suízhe niánlíng zēngzhǎng, tā"], [["变了", "biàn le"], ["昨天来了", "zuótiān lái le"], ["还没出生", "hái méi chūshēng"]]]]]
-],LG=[["而の仲間", "而は漢文の「而」。前と後ろをつなぐだけで、組む字が意味を決める。然＝しかし、且＝そのうえ、因＝だから、从＝それによって、反＝かえって。", 0, 11, []], ["どちらを選ぶ", "捨てる方がどちらかを見る。宁可A也不B はAを選ぶ、与其A不如B はBを選ぶ。", 11, 19, [10]], ["さもないと", "否则・不然・要不然は「そうしないと」で同じ。要不是だけは「もし〜でなかったら」で、うしろに起きたことが来る。", 19, 25, []], ["就と才", "就・便は「早い、すんなり」、才は「遅い、やっと」。便は就の書き言葉。", 25, 30, [30, 31]], ["只の仲間", "只要は「それだけで足りる」、只有は「それがないとだめ」。うしろの就と才で見分ける。", 30, 36, []], ["しかし", "強さは 但是・然而 ＞ 不过 ＞ 只是。却は主語のうしろに置く。", 36, 43, [5, 34]], ["目的をいう", "为了は前、为的是・好・以便は後ろに目的が来る。以免は「〜しないように」。", 43, 52, []], ["所の仲間", "所＋動詞は漢文の「〜する所」。動詞を「〜するもの・こと」に変える。", 52, 57, []], ["だから・そこで", "由于は原因の前、因此・因而は結果の前。于是は原因ではなく「そこで次に」。", 57, 63, [4, 3]], ["たとえ〜でも", "即使・哪怕・就算・就是はどれも「たとえ」。うしろは也。まだ起きていない仮の話。", 63, 67, [62, 42]], ["どうであれ", "不管・无论・不论は同じ意味。うしろに疑問の語（谁・多など）と都が来る。尽管は「〜だけれども」で別。", 67, 71, [42]], ["もし", "如果・要是・假如・如は同じ「もし」。万一は悪いこと、一旦は「いったん起きると」。", 71, 77, []], ["そのうえ", "足す語。不但・不仅は前半、而且・并且は後半。甚至は極端な例、何况は「まして」。", 77, 88, [2]], ["並べる・同時に", "2つを並べる型。又は動作も様子も、一边は動作だけ。", 88, 96, []], ["話を進める", "順番・まとめ・言いかえ。作文と長い文を読むときの目印。", 96, 106, []]],DY=[["2026-12-24", "声に出して読む", 4, 3], ["2026-12-25", "終電に間に合う", 5, 3], ["2026-12-26", "ルームシェア", 4, 100], ["2026-12-27", "昨日の自分と比べる", 5, 3], ["2026-12-28", "三千年前の文字", 4, 3], ["2026-12-29", "紙の本と電子書籍", 5, 200], ["2026-12-30", "四月の自分へ（1週間の復習）", 4, 3], ["2026-12-31", "大みそかの食事会", 4, 3], ["2027-01-01", "初日の出", 5, 3], ["2027-01-02", "迷子の子犬", 4, 100], ["2027-01-03", "初めての面接", 5, 3], ["2027-01-04", "大雨の予報", 4, 3], ["2027-01-05", "一人旅", 5, 200], ["2027-01-06", "筆で字を書く（1週間の復習）", 4, 3]];
+],LG=[["而の仲間", "而は漢文の「而」。前と後ろをつなぐだけで、組む字が意味を決める。然＝しかし、且＝そのうえ、因＝だから、从＝それによって、反＝かえって。", 0, 11, []], ["どちらを選ぶ", "捨てる方がどちらかを見る。宁可A也不B はAを選ぶ、与其A不如B はBを選ぶ。", 11, 19, [10]], ["さもないと", "否则・不然・要不然は「そうしないと」で同じ。要不是だけは「もし〜でなかったら」で、うしろに起きたことが来る。", 19, 25, []], ["就と才", "就・便は「早い、すんなり」、才は「遅い、やっと」。便は就の書き言葉。", 25, 30, [30, 31]], ["只の仲間", "只要は「それだけで足りる」、只有は「それがないとだめ」。うしろの就と才で見分ける。", 30, 36, []], ["しかし", "強さは 但是・然而 ＞ 不过 ＞ 只是。却は主語のうしろに置く。", 36, 43, [5, 34]], ["目的をいう", "为了は前、为的是・好・以便は後ろに目的が来る。以免は「〜しないように」。", 43, 52, []], ["所の仲間", "所＋動詞は漢文の「〜する所」。動詞を「〜するもの・こと」に変える。", 52, 57, []], ["だから・そこで", "由于は原因の前、因此・因而は結果の前。于是は原因ではなく「そこで次に」。", 57, 63, [4, 3]], ["たとえ〜でも", "即使・哪怕・就算・就是はどれも「たとえ」。うしろは也。まだ起きていない仮の話。", 63, 67, [62, 42]], ["どうであれ", "不管・无论・不论は同じ意味。うしろに疑問の語（谁・多など）と都が来る。尽管は「〜だけれども」で別。", 67, 71, [42]], ["もし", "如果・要是・假如・如は同じ「もし」。万一は悪いこと、一旦は「いったん起きると」。", 71, 77, []], ["そのうえ", "足す語。不但・不仅は前半、而且・并且は後半。甚至は極端な例、何况は「まして」。", 77, 88, [2]], ["並べる・同時に", "2つを並べる型。又は動作も様子も、一边は動作だけ。", 88, 96, []], ["話を進める", "順番・まとめ・言いかえ。作文と長い文を読むときの目印。", 96, 106, []]],DY=[["2026-12-24", "声に出して読む", 4, 3], ["2026-12-25", "終電に間に合う", 5, 3], ["2026-12-26", "ルームシェア", 4, 100], ["2026-12-27", "昨日の自分と比べる", 5, 3], ["2026-12-28", "三千年前の文字", 4, 3], ["2026-12-29", "紙の本と電子書籍", 5, 200], ["2026-12-30", "四月の自分へ（1週間の復習）", 4, 3], ["2026-12-31", "大みそかの食事会", 4, 3], ["2027-01-01", "初日の出", 5, 3], ["2027-01-02", "迷子の子犬", 6, 100], ["2027-01-03", "初めての面接", 6, 3], ["2027-01-04", "大雨の予報", 6, 3], ["2027-01-05", "一人旅", 6, 200], ["2027-01-06", "筆で字を書く（1週間の復習）", 6, 3]];
 const $=i=>document.getElementById(i),PACK=25,SEC=100;
 // 組：5級の語と、本人が送ったわからない語（復習）。記録は組ごとに別。切り替えると W・KEY・packs・s が入れ替わる
 const D=[{name:'5級',W:MAIN,key:'akasheet-v2',file:'audio',packs:{}},{name:'復習',W:MY,key:'akasheet-my-v1',file:'my',packs:{}},
@@ -1354,7 +1356,7 @@ const record=()=>{
   $('secs').replaceChildren(...sets().map(([a,z])=>{const i=E('i',null,[],{role:'img'});strip(i,a,z);return E('div',null,[E('span',nm(a,z),[],D[dk].G?{style:'width:112px'}:{}),i,E('span',`${count(a,z)[0]}/${z-a}`)])}));
   const m=Object.entries(s.miss).sort((a,b)=>b[1]-a[1]).slice(0,60);
   $('miss').replaceChildren(...m.length?m.map(([i,n])=>wrow(+i,n+'回')):[E('p','テストで「もう一度」を押した語がここに並びます。')]);
-  $('goal').value=s.goal;$('jump').value=setOf(s.cur)[0];
+  $('gdeck').textContent=`単語（${D[dk].name}）`;$('goal').value=s.goal;$('jump').value=setOf(s.cur)[0];
 };
 $('goal').append(...[30,50,100,150,200,300].map(n=>{const o=E('option',n+'語');o.value=n;return o}));
 jumps();
@@ -1439,21 +1441,22 @@ const dhead=i=>[E('button','← 毎日テキストの一覧',[],{onclick:()=>{st
   DY[i]&&E('div',null,PART.map(([p,l])=>E('button',l,[],{'data-p':p,'aria-pressed':String(part===p),onclick:()=>{stop();au.pause();part=p;texts()}})),{className:'seg',role:'group','aria-label':'練習の種類'})].filter(Boolean);
 const tgl=(l,v,f)=>E('button',l,[],{'aria-pressed':String(v),onclick:()=>{f();texts()}});
 // 聞く：会話 → 質問 → 4つから選ぶ。全部答えるまで文は見せない（音を出さないときは読んで答える）
+const TF=x=>x[2].length===2&&x[2].every(o=>o[0]==='对'||o[0]==='错');   // ○×の問い（HSK4級第1部）。★の文は聞く前から見せ、対・錯の順は変えない
 const dhear=i=>{
   const d=dp[i]?.data;if(!d)return [note2('読み込んでいます。')];
   const l=d.L[hi],q0=d.L.slice(0,hi).reduce((a,v)=>a+v.q.length,0),id=n=>`${i}-${q0+n}`,res=n=>ho[id(n)],ans=l.q.map((_,n)=>res(n)),at=ans.findIndex(v=>v==null),end=at<0,msg=note2(''),me=()=>++run;
   const ask=async n=>{stop();me();await dsay(l.qa[n])};
-  const hear=async()=>{stop();const r=me();const N=end?1:d.H?.times||1;for(let c=1;c<=N;c++){msg.textContent=N>1?`聞いています… ${c}回目 / ${N}回`:'聞いています…';if(!await dsay(l.a)||r!==run)return;if(c<N){await wait(1200);if(r!==run)return}}z.pl[`${i}-${hi}`]=(z.pl[`${i}-${hi}`]||0)+1;zsave();if(!end){msg.textContent='質問';await wait(600);if(r===run)await dsay(l.qa[at])}if(r===run)msg.textContent=end?'':'合う答えを選びましょう。'};
+  const hear=async()=>{stop();const r=me();const N=end?1:d.H?.times||1;for(let c=1;c<=N;c++){msg.textContent=N>1?`聞いています… ${c}回目 / ${N}回`:'聞いています…';if(!await dsay(l.a)||r!==run)return;if(c<N){await wait(1200);if(r!==run)return}}z.pl[`${i}-${hi}`]=(z.pl[`${i}-${hi}`]||0)+1;zsave();if(!end){msg.textContent=TF(l.q[at])?'★の文':'質問';await wait(600);if(r===run)await dsay(l.qa[at])}if(r===run)msg.textContent=end?'':TF(l.q[0])?'★の文は、聞いた内容と合っていますか。':'合う答えを選びましょう。'};
   const pick=(n,o)=>{stop();au.pause();const x=l.q[n];ho[id(n)]=o;z.q[id(n)]??=[+!o,day(),x[2][o][0],x[0],+hsee.has(hi)];zsave();texts();const nx=l.q.findIndex((_,m)=>res(m)==null);if(nx>=0)ask(nx);$('tbody').querySelector(nx>=0?`[data-q="${nx}"]`:'#dres')?.scrollIntoView({block:'nearest'})};
-  const box=(x,n)=>{const a=res(n),dn=a!=null;if(!x.o){const o=[0,1,2,3];for(let k=3;k;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}x.o=o}
-    return E('div',null,[E('div',null,[E('p',`質問${q0+n+1}`,[],{style:'font-weight:700;flex:none;align-self:center'}),!mute&&E('button','質問を聞く',[],{disabled:!dn&&n!==at,onclick:()=>ask(n)})],{className:'row'}),(end||mute)&&E('p',x[0],[],{className:'big',lang:'zh-Hans',style:'font-size:20px'}),(end||mute)&&E('p',x[1],[],{className:'py'}),
-      (dn||n===at)&&E('div',null,x.o.map((o,k)=>E('button',null,[E('span','ABCD'[k]),E('span',null,[E('span',x[2][o][0]+(dn&&!o?' ○':dn&&o===a?' ×':''),[],{lang:'zh-Hans'}),end&&E('small',x[2][o][1])])],{disabled:dn,className:dn?!o?'hit':o===a?'bad':'':'',onclick:()=>pick(n,o)})),{className:'abc',role:'group','aria-label':'答え'}),
+  const box=(x,n)=>{const a=res(n),dn=a!=null;const tf=TF(x);if(!x.o){const o=x[2].map((_,k)=>k);if(tf)o.sort((a,b)=>(x[2][a][0]==='对'?0:1)-(x[2][b][0]==='对'?0:1));else for(let k=o.length-1;k;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}x.o=o}
+    return E('div',null,[E('div',null,[E('p',`質問${q0+n+1}`,[],{style:'font-weight:700;flex:none;align-self:center'}),!mute&&E('button',tf?'★の文を聞く':'質問を聞く',[],{disabled:!dn&&n!==at,onclick:()=>ask(n)})],{className:'row'}),(end||mute||tf)&&E('p',(tf?'★ ':'')+x[0],[],{className:'big',lang:'zh-Hans',style:'font-size:20px'}),(end||mute||tf&&hpin&&hsee.has(hi))&&E('p',x[1],[],{className:'py'}),
+      (dn||n===at)&&E('div',null,x.o.map((o,k)=>E('button',null,[E('span',tf?(x[2][o][0]==='对'?'✓':'×'):'ABCD'[k]),E('span',null,[E('span',x[2][o][0]+(dn&&!o?' ○':dn&&o===a?' ×':''),[],{lang:'zh-Hans'}),end&&E('small',x[2][o][1])])],{disabled:dn,className:dn?!o?'hit':o===a?'bad':'':'',onclick:()=>pick(n,o)})),{className:'abc',role:'group','aria-label':'答え'}),
       end&&E('p',null,rich(x[3]),{className:'box'})],{className:'day','data-q':n})};
   const show=end||mute||hsee.has(hi),script=show&&E('div',null,l.t.map(([v,c,p],n)=>E('button',null,[E('i',v),E('span',null,[E('b',c,[],{lang:'zh-Hans'}),hpin&&E('em',p)])],{className:'say',disabled:mute,onclick:e=>{stop();for(const b of e.currentTarget.parentNode.children)b.classList.toggle('on',b===e.currentTarget);if(l.at)dsay(l.a,l.at[n])}})));
   const pre=d.H?.pre?.length&&!end&&E('div',null,[E('p','聞く前に、この語を声に出して読みましょう。',[],{style:'font-size:14px;color:var(--gray)'}),...d.H.pre.map(([w,p,m])=>E('p',null,[E('b',w,[],{lang:'zh-Hans',style:'font-size:19px'}),E('span',' '+p+' ',[],{className:'py'}),E('span',m)]))],{className:'box',style:'white-space:normal'});
   const last=hi===d.L.length-1,mv=(n,t,o)=>E('button',t,[],{...o,onclick:()=>{stop();au.pause();hi=n;texts();scrollTo(0,0)}});
   const all=d.L.flatMap((v,a)=>v.q.map((_,n)=>d.L.slice(0,a).reduce((s,w)=>s+w.q.length,0)+n)),ok=all.filter(n=>ho[i+'-'+n]===0).length,fin=all.every(n=>ho[i+'-'+n]!=null);
-  return [E('p',`${hi+1} / ${d.L.length}　${new Set(l.t.map(v=>v[0])).size>1?'会話':'短い文章'}${d.H?.stage?`　${d.H.stage}`:''}`),hi===0&&pre,
+  return [E('p',`${hi+1} / ${d.L.length}　${new Set(l.t.map(v=>v[0])).size>1?'会話':l.q.every(TF)?'短い文を聞いて、★の文と合うか答える':'短い文章'}${d.H?.stage?`　${d.H.stage}`:''}`),hi===0&&pre,
     !mute&&E('div',null,[E('button',end?'もう一度聞く':'▶ 聞いて答える',[],{id:'dplay',className:end?'':'pri',onclick:hear}),tgl('ゆっくり',s.slow,()=>{stop();au.pause();s.slow=!s.slow;save()})],{className:'row'}),msg,
     !mute&&!end&&(hsee.has(hi)?E('p','文を押すと、その文だけ聞けます。',[],{style:'font-size:14px;color:var(--gray)'}):E('button','聞き取れないときは、文を見ながら聞く',[],{id:'dsee',onclick:()=>{hsee.add(hi);texts()}})),(mute||!end)&&show&&tgl('ピンイン',hpin,()=>hpin=!hpin),
     (mute||!end)&&script,...l.q.map(box),end&&E('div',null,[E('p',`${l.q.length}問中${ans.filter(v=>v===0).length}問正解`,[],{style:'font-weight:700'})],{id:'dres'}),
@@ -1702,7 +1705,7 @@ const weekly=()=>{
   w.b={d:t,miss:K.map(v=>({...v.miss})),y:{...y.miss},tr:{...x.tr},py:{...x.py}};
   return [O.join('\n'),()=>{try{localStorage.setItem(WKEY,JSON.stringify(w))}catch{}}]};
 $('wk').onclick=async()=>{const [t,keep]=weekly(),m=$('wkm');let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
-  if(ok){keep();m.textContent='コピーしました。Claudeのこのプロジェクトに貼って送ってください。'}else{$('move').open=true;$('code').value=t;$('code').select();keep();m.textContent='下の欄に文字を出しました。全部選んでコピーしてください。'}};
+  if(ok){keep();m.textContent='コピーしました。Claudeのこのプロジェクトに貼って送ってください。'}else{view('conf');$('move').open=true;$('code').value=t;$('code').select();keep();$('moved').textContent='上の文字を全部選んでコピーしてください。'}};
 // 音を出さない設定
 const quiet=v=>{stop();au.pause();if(v!=null){mute=v;try{localStorage.setItem('akasheet-mute',v?'1':'0')}catch{}if(v){au.removeAttribute('src');au.load()}}document.body.classList.toggle('quiet',mute);$('sOn').setAttribute('aria-pressed',!mute);$('sOff').setAttribute('aria-pressed',mute);show();if(!$('text').hidden)texts()};
 $('sOn').onclick=()=>quiet(false);$('sOff').onclick=()=>quiet(true);for(const b of document.querySelectorAll('.mute'))b.onclick=()=>quiet(false);quiet();
@@ -1714,7 +1717,7 @@ $('imp').onclick=()=>{let o;try{o=JSON.parse($('code').value.trim())}catch{}
   deck(0);stop();for(const [d,v] of [[1,o.m],[2,o.l]])if(v?.log&&D[d])try{localStorage.setItem(D[d].key,JSON.stringify(v))}catch{}
   s={...fix(o.s),n:W.length};back=[];go(s.cur);save();if(o.x?.tr&&o.x.py){x={tr:o.x.tr,py:o.x.py,t:0};xsave()}if(o.d?.q){z=zfix(o.d);zsave()}if(o.y?.seen){y=yfix(o.y);yq=null;ysave()}
   record();$('code').value='';$('moved').textContent='記録を読み込みました。'};
-const view=v=>{stop();run++;au.pause();for(const e of document.querySelectorAll('.view'))e.hidden=e.id!==v;if(v==='text')texts();if(v==='syn')syns();if(v==='log')record();if(v==='words')show();scrollTo(0,0)};
+const view=v=>{stop();run++;au.pause();for(const e of document.querySelectorAll('.view'))e.hidden=e.id!==v;if(v==='text')texts();if(v==='syn')syns();if(v==='log'||v==='conf')record();if(v==='words')show();scrollTo(0,0)};
 for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>view(b.dataset.v);
 window.claude?.use?.('sample').then(v=>{sample=v;const a=$('ask');if(a){a.hidden=!v;$('askcopy').hidden=!!v}}).catch(()=>{});
 (async()=>{
